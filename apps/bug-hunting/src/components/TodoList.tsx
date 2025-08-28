@@ -1,4 +1,12 @@
-const TodoList = ({ todos, onToggle, onDelete }) => {
+import type { Todo } from './../App.tsx'
+
+type TodoListProps = {
+  todos: Todo[]
+  onToggle: (id: string) => void
+  onDelete: (id: string) => void
+}
+
+const TodoList = ({ todos, onToggle, onDelete }: TodoListProps) => {
   return (
     <ul className="todo-list">
       {todos.map((todo) => (
