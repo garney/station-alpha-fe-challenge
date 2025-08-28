@@ -7,8 +7,10 @@ type TodoFormProps = {
 const TodoForm = ({ onAdd }: TodoFormProps) => {
   const [input, setInput] = useState('')
 
-  const handleSubmit = () => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
     onAdd(input)
+    setInput('')
   }
 
   return (
