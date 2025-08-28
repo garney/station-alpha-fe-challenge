@@ -14,9 +14,9 @@ const App = () => {
   const [todos, setTodos] = useState<Todo[]>([])
   const [filter, setFilter] = useState()
   
-  const addTodo = (text) => {
-    todos.push({ text, completed: false })
-    setTodos(todos)
+  const addTodo = (text: string) => {
+    const newTodo: Todo = { id: crypto.randomUUID(), text, completed: false }
+    setTodos(prev => [newTodo, ...prev])
   }
   
   const toggleTodo = (id) => {
