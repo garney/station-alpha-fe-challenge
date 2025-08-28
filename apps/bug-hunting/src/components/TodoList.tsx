@@ -14,7 +14,7 @@ const TodoList = ({ todos, onToggle, onDelete }: TodoListProps) => {
           <input 
             type="checkbox" 
             checked={todo.completed} 
-            onChange={() => onToggle(todo)}
+            onChange={() => onToggle(todo.id)}
           />
           <span>{todo.text}</span>
           <button 
