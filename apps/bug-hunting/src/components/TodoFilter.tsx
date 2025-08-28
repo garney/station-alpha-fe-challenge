@@ -1,5 +1,13 @@
-const TodoFilter = ({ filter, onFilter, onClearCompleted }) => {
-  const handleFilterChange = (newFilter) => {
+type Filter = "all" | "active" | "completed"
+
+type TodoFilterProps = {
+  filter: Filter
+  onFilter: (f: Filter) => void
+  onClearCompleted: () => void
+}
+
+const TodoFilter = ({ filter, onFilter, onClearCompleted }: TodoFilterProps) => {
+  const handleFilterChange = (newFilter: Filter) => {
     onFilter(newFilter)
   }
   
