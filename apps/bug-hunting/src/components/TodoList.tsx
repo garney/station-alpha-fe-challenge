@@ -11,7 +11,7 @@ const TodoList = ({ todos, onToggle, onDelete }) => {
           <span>{todo.text}</span>
           <button 
             className="delete-btn"
-            onClick={onDelete(todo.id)}
+            onClick={() => onDelete(todo.id)}
           >
             Delete
           </button>
