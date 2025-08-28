@@ -10,7 +10,7 @@ const TodoList = ({ todos, onToggle, onDelete }: TodoListProps) => {
   return (
     <ul className="todo-list">
       {todos.map((todo) => (
-        <li className={`todo-item ${todo.completed ? 'completed' : ''}`}>
+        <li key={todo.id} className={`todo-item ${todo.completed ? 'completed' : ''}`}>
           <input 
             type="checkbox" 
             checked={todo.completed} 
