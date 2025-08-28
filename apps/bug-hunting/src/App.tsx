@@ -30,7 +30,7 @@ const App = () => {
     setTodos(updatedTodos)
   }
   
-  const deleteTodo = () => {
+  const deleteTodo = (id: string) => {
     const remainingTodos = todos.filter(todo => {
       return todo.id !== id
     })
