@@ -4,8 +4,14 @@ import TodoList from './components/TodoList'
 import TodoForm from './components/TodoForm'
 import TodoFilter from './components/TodoFilter'
 
+type Todo = {
+  id: string
+  text: string
+  completed: boolean
+}
+
 const App = () => {
-  const [todos, setTodos] = useState(null)
+  const [todos, setTodos] = useState<Todo[]>([])
   const [filter, setFilter] = useState()
   
   const addTodo = (text) => {
