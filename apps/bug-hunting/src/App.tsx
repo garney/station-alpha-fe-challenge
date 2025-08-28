@@ -22,21 +22,13 @@ const App = () => {
   }
   
   const toggleTodo = (id: Todo['id']) => {
-    const updatedTodos = todos.map(todo => {
-      if (todo.id == id) {
-        todo.completed = !todo.completed
-        return todo
-      }
-      return todo
-    })
-    setTodos(updatedTodos)
+    setTodos(prev =>
+      prev.map(todo => (todo.id === id ? { ...todo, completed: !todo.completed } : todo))
+    )
   }
   
   const deleteTodo = (id: Todo['id']) => {
-    const remainingTodos = todos.filter(todo => {
-      return todo.id !== id
-    })
-    setTodos(remainingTodos)
+    setTodos(prev => prev.filter(t => t.id !== id))
   }
   
   const filteredTodos = () => {
