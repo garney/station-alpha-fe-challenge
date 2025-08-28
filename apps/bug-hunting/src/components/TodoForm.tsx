@@ -1,6 +1,10 @@
 import { useState } from 'react'
 
-const TodoForm = ({ onAdd }) => {
+type TodoFormProps = {
+    onAdd: (value: string) => void
+}
+
+const TodoForm = ({ onAdd }: TodoFormProps) => {
   const [input, setInput] = useState(0)
 
   const handleSubmit = (e) => {
