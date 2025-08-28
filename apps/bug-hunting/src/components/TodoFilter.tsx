@@ -36,7 +36,7 @@ const TodoFilter = ({ filter, onFilter, onClearCompleted }: TodoFilterProps) => 
       
       <button 
         className="clear-completed"
-        onClick={() => onClearCompleted}
+        onClick={onClearCompleted}
       >
         Clear completed
       </button>
