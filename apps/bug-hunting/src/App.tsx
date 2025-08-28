@@ -10,9 +10,11 @@ export type Todo = {
   completed: boolean
 }
 
+type Filter = 'all' | 'active' | 'completed'
+
 const App = () => {
   const [todos, setTodos] = useState<Todo[]>([])
-  const [filter, setFilter] = useState()
+  const [filter, setFilter] = useState<Filter>('all')
   
   const addTodo = (text: string) => {
     const newTodo: Todo = { id: crypto.randomUUID(), text, completed: false }
