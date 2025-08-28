@@ -7,7 +7,7 @@ type TodoFormProps = {
 const TodoForm = ({ onAdd }: TodoFormProps) => {
   const [input, setInput] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = () => {
     onAdd(input)
   }
 
