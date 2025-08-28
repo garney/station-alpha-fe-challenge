@@ -27,7 +27,6 @@ out/
 build
 dist
 
-
 # Debug
 npm-debug.log*
 yarn-debug.log*
@@ -36,8 +35,11 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+answers.md
 
 # Playwright
 playwright-report/
 test-results/
 
+# Vscode
+*.code-workspace
