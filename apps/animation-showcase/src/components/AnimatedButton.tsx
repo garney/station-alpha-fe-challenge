@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import styled, { css } from "styled-components";
 import { ICONS, type IconName } from "./icons";
 
@@ -18,6 +18,7 @@ const sizeStyles: Record<ButtonSize, ReturnType<typeof css>> = {
 const StyledButton = styled.button<{ $size: ButtonSize }>`
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   border: none;
   border-radius: 50px;
@@ -36,20 +37,21 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   &:active {
     transform: scale(0.94) translateY(2px);
   }
-
-  &:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-  }
 `;
 
-const ButtonText = styled.span<{ $fading: boolean }>`
+const IconWrapper = styled.span`
+  grid-column: 2;
+  line-height: 0;
+  display: inline-flex;
+`;
+
+const ButtonText = styled.span<{ $fade: boolean }>`
   margin-left: 5px;
-  line-height: 1;
-  opacity: ${({ $fading }) => ($fading ? 0 : 1)};
-  transition: opacity 0.7s ease;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: ${({ $fade }) => ($fade ? 0 : 1)};
+  max-width: ${({ $fade }) => ($fade ? 0 : "1000px")};
+  transition: opacity 0.7s ease, max-width 0.7s ease;
 `;
 
 export const AnimatedButton: React.FC<ButtonProps> = ({
@@ -59,18 +61,29 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
     onClick,
     ...props
 }) => {
-    const Icon = iconName ? ICONS[iconName] : null;
-    const [fading, setFading] = useState(false);
+    const [buttonWidth, setButtonWidth] = useState<number | null>(null);
+    const [fadeText, setFadeText] = useState(false);
 
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-        setFading(true);
-        onClick?.(e);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const Icon = iconName ? ICONS[iconName] : null;
+
+    const handleClick = async () => {
+        if (!buttonWidth && buttonRef.current) {
+            setButtonWidth(buttonRef.current.offsetWidth);
+        }
+        setFadeText(true);
     };
 
+    useLayoutEffect(() => {
+        if (buttonRef.current && buttonWidth !== null) {
+            buttonRef.current.style.width = `${buttonWidth}px`;
+        }
+    }, [buttonWidth]);
+
     return (
-        <StyledButton $size={size} onClick={handleClick} {...props}>
-            {Icon && <Icon size={35} color="currentColor" />}
-            <ButtonText $fading={fading}>{children}</ButtonText>
+        <StyledButton ref={buttonRef} $size={size} onClick={handleClick} {...props}>
+            <IconWrapper>{Icon && <Icon size={35} color="currentColor" />}</IconWrapper>
+            <ButtonText $fade={fadeText}>{children}</ButtonText>
         </StyledButton>
     );
 };
