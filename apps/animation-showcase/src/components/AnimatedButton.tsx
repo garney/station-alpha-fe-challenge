@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import styled, { css } from "styled-components";
 import { ICONS, type IconName } from "./icons";
 
@@ -10,18 +10,9 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const sizeStyles: Record<ButtonSize, ReturnType<typeof css>> = {
-    small: css`
-    padding: 10px 20px;
-    font-size: 1rem;
-  `,
-    medium: css`
-    padding: 12px 24px;
-    font-size: 1.2rem;
-  `,
-    large: css`
-    padding: 15px 30px;
-    font-size: 1.4rem;
-  `,
+    small: css`padding: 10px 20px; font-size: 1rem;`,
+    medium: css`padding: 12px 24px; font-size: 1.2rem;`,
+    large: css`padding: 15px 30px; font-size: 1.4rem;`,
 };
 
 const StyledButton = styled.button<{ $size: ButtonSize }>`
@@ -40,7 +31,6 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
 
   &:hover {
     transform: translateY(-3px);
-
   }
 
   &:active {
@@ -55,19 +45,32 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   }
 `;
 
-const ButtonText = styled.span`
-    margin-left: 5px;
-    line-height: 1;
+const ButtonText = styled.span<{ $fading: boolean }>`
+  margin-left: 5px;
+  line-height: 1;
+  opacity: ${({ $fading }) => ($fading ? 0 : 1)};
+  transition: opacity 0.7s ease;
 `;
 
 export const AnimatedButton: React.FC<ButtonProps> = ({
-    children, iconName, size = "medium", ...props
+    children,
+    iconName,
+    size = "large",
+    onClick,
+    ...props
 }) => {
     const Icon = iconName ? ICONS[iconName] : null;
+    const [fading, setFading] = useState(false);
+
+    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+        setFading(true);
+        onClick?.(e);
+    };
+
     return (
-        <StyledButton $size={size} {...props}>
+        <StyledButton $size={size} onClick={handleClick} {...props}>
             {Icon && <Icon size={35} color="currentColor" />}
-            <ButtonText>{children}</ButtonText>
+            <ButtonText $fading={fading}>{children}</ButtonText>
         </StyledButton>
     );
 };
