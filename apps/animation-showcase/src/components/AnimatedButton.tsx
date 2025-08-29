@@ -1,24 +1,25 @@
 import React from "react";
 import styled, { css } from "styled-components";
+import { ICONS, type IconName } from "./icons";
 
 type ButtonSize = "small" | "medium" | "large";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  icon?: React.ReactNode;
-  size?: ButtonSize;
+    iconName?: IconName;
+    size?: ButtonSize;
 }
 
 const sizeStyles: Record<ButtonSize, ReturnType<typeof css>> = {
-  small: css`
-    padding: 8px 16px;
+    small: css`
+    padding: 10px 20px;
     font-size: 1rem;
   `,
-  medium: css`
+    medium: css`
     padding: 12px 24px;
     font-size: 1.2rem;
   `,
-  large: css`
-    padding: 20px 40px;
+    large: css`
+    padding: 15px 30px;
     font-size: 1.4rem;
   `,
 };
@@ -40,8 +41,8 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   ${({ $size }) => sizeStyles[$size]}
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.20);
   }
 
   &:active {
@@ -57,16 +58,20 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   }
 `;
 
+
+const ButtonText = styled.span`
+    margin-left: 5px;
+    line-height: 1;
+`;
+
 export const AnimatedButton: React.FC<ButtonProps> = ({
-  children,
-  icon,
-  size = "medium",
-  ...props
+    children, iconName, size = "medium", ...props
 }) => {
-  return (
-    <StyledButton $size={size} {...props}>
-      {icon && <span>{icon}</span>}
-      <span>{children}</span>
-    </StyledButton>
-  );
+    const Icon = iconName ? ICONS[iconName] : null;
+    return (
+        <StyledButton $size={size} {...props}>
+            {Icon && <Icon size={35} color="currentColor" />}
+            <ButtonText>{children}</ButtonText>
+        </StyledButton>
+    );
 };
