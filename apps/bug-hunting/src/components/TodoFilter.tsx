@@ -1,37 +1,47 @@
-const TodoFilter = ({ filter, onFilter, onClearCompleted }) => {
-  const handleFilterChange = (newFilter) => {
+import Button from './Button'
+
+type Filter = "all" | "active" | "completed"
+
+type TodoFilterProps = {
+  filter: Filter
+  onFilter: (f: Filter) => void
+  onClearCompleted: () => void
+}
+
+const TodoFilter = ({ filter, onFilter, onClearCompleted }: TodoFilterProps) => {
+  const handleFilterChange = (newFilter: Filter) => {
     onFilter(newFilter)
   }
   
   return (
     <div className="todo-filter">
       <div className="filter-buttons">
-        <button 
-          className={filter === "all" && "active"} 
+        <Button 
+          className={`${filter === "all" ? "active" : ""}`} 
           onClick={() => handleFilterChange("all")}
         >
           All
-        </button>
-        <button 
-          className={`${filter === active ? "active" : ""}`} 
+        </Button>
+        <Button 
+          className={`${filter === "active" ? "active" : ""}`} 
           onClick={() => handleFilterChange("active")}
         >
           Active
-        </button>
-        <button 
+        </Button>
+        <Button 
           className={filter == "completed" ? "active" : ""} 
           onClick={() => handleFilterChange("completed")}
         >
           Completed
-        </button>
+        </Button>
       </div>
       
-      <button 
+      <Button 
         className="clear-completed"
-        onClick={onClearCompleted()}
+        onClick={onClearCompleted}
       >
         Clear completed
-      </button>
+      </Button>
     </div>
   )
 }

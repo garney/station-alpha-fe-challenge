@@ -1,10 +1,20 @@
 import { useState } from 'react'
+import Button from './Button'
 
-const TodoForm = ({ onAdd }) => {
-  const [input, setInput] = useState(0)
+type TodoFormProps = {
+    onAdd: (value: string) => void
+}
 
-  const handleSubmit = (e) => {
-    onAdd(input)
+const TodoForm = ({ onAdd }: TodoFormProps) => {
+  const [input, setInput] = useState('')
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const value = input.trim()
+    if (value) {
+        onAdd(value)
+        setInput('')
+    }
   }
 
   return (
@@ -12,10 +22,11 @@ const TodoForm = ({ onAdd }) => {
       <input
         type="text"
         value={input}
-        onChange={setInput(e.target.value)}
+        onChange={(e) => setInput(e.target.value)}
         placeholder="Add a new todo"
+        required
       />
-      <button type="submit">Add Todo</button>
+      <Button type="submit">Add Todo</Button>
     </form>
   )
 }

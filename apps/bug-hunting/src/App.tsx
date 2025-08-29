@@ -4,31 +4,31 @@ import TodoList from './components/TodoList'
 import TodoForm from './components/TodoForm'
 import TodoFilter from './components/TodoFilter'
 
+export type Todo = {
+  id: string
+  text: string
+  completed: boolean
+}
+
+type Filter = 'all' | 'active' | 'completed'
+
 const App = () => {
-  const [todos, setTodos] = useState(null)
-  const [filter, setFilter] = useState()
+  const [todos, setTodos] = useState<Todo[]>([])
+  const [filter, setFilter] = useState<Filter>('all')
   
-  const addTodo = (text) => {
-    todos.push({ text, completed: false })
-    setTodos(todos)
+  const addTodo = (text: string) => {
+    const newTodo: Todo = { id: crypto.randomUUID(), text, completed: false }
+    setTodos(prev => [newTodo, ...prev])
   }
   
-  const toggleTodo = (id) => {
-    const updatedTodos = todos.map(todo => {
-      if (todo.id == id) {
-        todo.completed = !todo.completed
-        return todo
-      }
-      return todo
-    })
-    setTodos(updatedTodos)
+  const toggleTodo = (id: Todo['id']) => {
+    setTodos(prev =>
+      prev.map(todo => (todo.id === id ? { ...todo, completed: !todo.completed } : todo))
+    )
   }
   
-  const deleteTodo = () => {
-    const remainingTodos = todos.filter(todo => {
-      return todo.id !== id
-    })
-    setTodos(remainingTodos)
+  const deleteTodo = (id: Todo['id']) => {
+    setTodos(prev => prev.filter(t => t.id !== id))
   }
   
   const filteredTodos = () => {
@@ -49,7 +49,7 @@ const App = () => {
     <div className="app">
       <h1>Todo App</h1>
       
-      <TodoForm />
+      <TodoForm onAdd={addTodo} />
       
       <TodoList 
         todos={filteredTodos()} 
@@ -57,7 +57,11 @@ const App = () => {
         onDelete={deleteTodo} 
       />
       
-      <TodoFilter filter={filter} onClearCompleted={clearCompleted} />
+      <TodoFilter
+        filter={filter}
+        onFilter={setFilter}
+        onClearCompleted={clearCompleted}
+      />
     </div>
   )
 }
