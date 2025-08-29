@@ -19,12 +19,13 @@ test('when input value is entered, onChange receives an event', () => {
   expect(input).toHaveValue('Buy milk');
 });
 
-test('on form submit, handleSubmit is called', () => {
+test("cannot submit empty input", () => {
   const onAdd = jest.fn();
   render(<TodoForm onAdd={onAdd} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Add Todo' }));
-  expect(onAdd).toHaveBeenCalledTimes(1);
-  expect(onAdd).toHaveBeenCalledWith('');
+  const input = screen.getByPlaceholderText("Add a new todo");
+  fireEvent.change(input, { target: { value: "   " } });
+  fireEvent.click(screen.getByRole("button", { name: "Add Todo" }));
+  expect(onAdd).not.toHaveBeenCalled();
 });
 
 test('on handleSubmit, preventDefault is called', () => {

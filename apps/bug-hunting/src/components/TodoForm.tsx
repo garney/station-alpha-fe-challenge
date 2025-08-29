@@ -10,8 +10,11 @@ const TodoForm = ({ onAdd }: TodoFormProps) => {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    onAdd(input)
-    setInput('')
+    const value = input.trim()
+    if (value) {
+        onAdd(value)
+        setInput('')
+    }
   }
 
   return (
@@ -21,6 +24,7 @@ const TodoForm = ({ onAdd }: TodoFormProps) => {
         value={input}
         onChange={(e) => setInput(e.target.value)}
         placeholder="Add a new todo"
+        required
       />
       <Button type="submit">Add Todo</Button>
     </form>
