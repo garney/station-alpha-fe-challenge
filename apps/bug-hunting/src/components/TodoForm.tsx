@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Button from './Button'
 
 type TodoFormProps = {
     onAdd: (value: string) => void
@@ -21,7 +22,7 @@ const TodoForm = ({ onAdd }: TodoFormProps) => {
         onChange={(e) => setInput(e.target.value)}
         placeholder="Add a new todo"
       />
-      <button type="submit">Add Todo</button>
+      <Button type="submit">Add Todo</Button>
     </form>
   )
 }

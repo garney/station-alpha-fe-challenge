@@ -1,4 +1,5 @@
-import type { Todo } from './../App.tsx'
+import type { Todo } from './../App'
+import Button from './Button'
 
 type TodoListProps = {
   todos: Todo[]
@@ -17,12 +18,12 @@ const TodoList = ({ todos, onToggle, onDelete }: TodoListProps) => {
             onChange={() => onToggle(todo.id)}
           />
           <span>{todo.text}</span>
-          <button 
+          <Button 
             className="delete-btn"
             onClick={() => onDelete(todo.id)}
           >
             Delete
-          </button>
+          </Button>
         </li>
       ))}
     </ul>

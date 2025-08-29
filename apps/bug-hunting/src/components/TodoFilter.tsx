@@ -1,3 +1,5 @@
+import Button from './Button'
+
 type Filter = "all" | "active" | "completed"
 
 type TodoFilterProps = {
@@ -14,32 +16,32 @@ const TodoFilter = ({ filter, onFilter, onClearCompleted }: TodoFilterProps) => 
   return (
     <div className="todo-filter">
       <div className="filter-buttons">
-        <button 
+        <Button 
           className={`${filter === "all" ? "active" : ""}`} 
           onClick={() => handleFilterChange("all")}
         >
           All
-        </button>
-        <button 
+        </Button>
+        <Button 
           className={`${filter === "active" ? "active" : ""}`} 
           onClick={() => handleFilterChange("active")}
         >
           Active
-        </button>
-        <button 
+        </Button>
+        <Button 
           className={filter == "completed" ? "active" : ""} 
           onClick={() => handleFilterChange("completed")}
         >
           Completed
-        </button>
+        </Button>
       </div>
       
-      <button 
+      <Button 
         className="clear-completed"
         onClick={onClearCompleted}
       >
         Clear completed
-      </button>
+      </Button>
     </div>
   )
 }
