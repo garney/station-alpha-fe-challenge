@@ -36,15 +36,15 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   cursor: pointer;
   ${({ $size }) => sizeStyles[$size]}
   transition: transform 0.1s ease, box-shadow 0.2s ease;
+  box-shadow: 4px 7px 8px rgba(23, 107, 255, 0.35);
 
   &:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.20);
+
   }
 
   &:active {
     transform: scale(0.94) translateY(2px);
-    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
   }
 
   &:disabled {
