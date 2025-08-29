@@ -1,5 +1,6 @@
 import React from 'react';
 import './App.css';
+import { AnimatedButton } from './components/AnimatedButton';
 import ButtonRequirement from './components/ButtonRequirement';
 
 const App: React.FC = () => {
@@ -28,8 +29,7 @@ const App: React.FC = () => {
           <h2>Your Solution</h2>
           <p>Implement your animated button component and showcase it below:</p>
           <div className="solution-demo">
-            {/* Replace this comment with your AnimatedButton component */}
-            <div className="placeholder-button">Your button will go here</div>
+            <AnimatedButton size="large">Book a flight</AnimatedButton>
           </div>
         </section>
       </main>
