@@ -34,11 +34,8 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   color: white;
   font-weight: 500;
   cursor: pointer;
-
-  /* Animation */
-  transition: all 0.3s ease;
-
   ${({ $size }) => sizeStyles[$size]}
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
 
   &:hover {
     transform: translateY(-3px);
@@ -46,8 +43,8 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   }
 
   &:active {
-    transform: translateY(0);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transform: scale(0.94) translateY(2px);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
   }
 
   &:disabled {
@@ -57,7 +54,6 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
     box-shadow: none;
   }
 `;
-
 
 const ButtonText = styled.span`
     margin-left: 5px;
