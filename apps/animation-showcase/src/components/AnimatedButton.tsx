@@ -27,7 +27,7 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   font-weight: 500;
   cursor: pointer;
   ${({ $size }) => sizeStyles[$size]}
-  transition: width 0.5s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  transition: width 0.5s ease, padding-inline 0.8s cubic-bezier(.2,.8,.2,1), transform 0.1s ease, box-shadow 0.2s ease;
   box-shadow: 4px 7px 8px rgba(23, 107, 255, 0.35);
 
   &:hover {
@@ -104,7 +104,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         button.style.paddingInline = `${newPadding}px`;
 
         // delay
-        await new Promise((resolve) => setTimeout(resolve, 500))
+        await new Promise((resolve) => setTimeout(resolve, 800))
         
         // button squeeze out
         button.style.paddingInline = `${padding}px`;
