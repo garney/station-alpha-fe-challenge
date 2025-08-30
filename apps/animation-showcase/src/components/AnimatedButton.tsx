@@ -33,7 +33,7 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   font-weight: 500;
   cursor: pointer;
   ${({ $size }) => sizeStyles[$size]}
-  transition: width 0.5s ease, padding-inline 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.1s ease, box-shadow 0.2s ease;
+  transition: width 0.5s ease, padding 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.1s ease, box-shadow 0.2s ease;
   box-shadow: 4px 7px 8px rgba(23, 107, 255, 0.35);
 
   &:hover {
