@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styled, { css } from "styled-components";
 import { ICONS, type IconName } from "./icons";
 
@@ -69,7 +69,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
 
     const handleClick = async () => {
 
-        // small delay after click
+        // delay after click
         await new Promise((resolve) => setTimeout(resolve, 250))
 
         // get button width
@@ -77,22 +77,26 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
             setButtonWidth(buttonRef.current.offsetWidth);
         }
 
-        // fade button text
+        // fade button text & center icon
         setFadeText(true);
 
-        setTimeout(() => {
-            if (!buttonRef.current || !iconRef.current) return;
-            const button = buttonRef.current;
-            const icon = iconRef.current;
-            const style = getComputedStyle(button);
-            const paddingX = parseFloat(style.paddingLeft || "0") + parseFloat(style.paddingRight || "0");
-            const target = Math.ceil(icon.offsetWidth + paddingX);
-            button.style.width = `${target}px`;
-        }, 400);
+        // delay after fade & center
+        await new Promise((resolve) => setTimeout(resolve, 400))
+
+        // make button shrink
+        if (!buttonRef.current || !iconRef.current) return;
+        const button = buttonRef.current;
+        const height = button.offsetHeight;
+        button.style.width = `${height}px`;
+        button.style.width = `0px`;
+
+        // make button perfectly round
+        await new Promise((resolve) => setTimeout(resolve, 200))
+        button.style.borderRadius = "50%";
     };
 
-    // immediately set width
-    useLayoutEffect(() => {
+    // set button width (fixes glitch)
+    useEffect(() => {
         if (buttonRef.current && buttonWidth !== null) {
             buttonRef.current.style.width = `${buttonWidth}px`;
         }
