@@ -164,11 +164,18 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
     }, [buttonWidth]);
 
     return (
-        <StyledButton ref={buttonRef} $size={size} onClick={handleClick} {...props}>
+        <StyledButton 
+            ref={buttonRef} 
+            type="button" 
+            $size={size} 
+            onClick={handleClick} 
+            aria-label={`${textStart} button`}
+            {...props}
+        >
             <IconWrapper ref={iconRef} $iconSize={iconSize}>
-                {Icon && !showCheckMark && <Icon size={iconSize} color="currentColor" />}
+                {Icon && !showCheckMark && <Icon size={iconSize} color="currentColor" aria-hidden="true" />}
                 {showCheckMark && <IconCheckmark>
-                    {CheckMarkIcon && <CheckMarkIcon size={iconSize} color="currentColor" />}
+                    {CheckMarkIcon && <CheckMarkIcon size={iconSize} color="currentColor" aria-hidden="true"/>}
                 </IconCheckmark>}
             </IconWrapper>
             <ButtonText $fade={hideText}>{!showCheckMark ? textStart : textEnd}</ButtonText>
