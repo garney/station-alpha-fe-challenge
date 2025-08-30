@@ -69,7 +69,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
 
     const handleClick = async () => {
 
-        // delay after click
+        // delay
         await new Promise((resolve) => setTimeout(resolve, 250))
 
         // get button width
@@ -80,7 +80,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         // fade button text & center icon
         setFadeText(true);
 
-        // delay after fade & center
+        // delay
         await new Promise((resolve) => setTimeout(resolve, 400))
 
         // make button shrink
@@ -90,9 +90,25 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         button.style.width = `${height}px`;
         button.style.width = `0px`;
 
-        // make button perfectly round
+        // delay
         await new Promise((resolve) => setTimeout(resolve, 200))
+        
+        // make button perfectly round
         button.style.borderRadius = "50%";
+
+        // button squeeze in
+        const styles = window.getComputedStyle(button);
+        const paddingInline = styles.getPropertyValue("padding-inline");
+        const padding = parseFloat(paddingInline);
+        const newPadding = padding * 0.85;
+        button.style.paddingInline = `${newPadding}px`;
+
+        // delay
+        await new Promise((resolve) => setTimeout(resolve, 500))
+        
+        // button squeeze out
+        button.style.paddingInline = `${padding}px`;
+
     };
 
     // set button width (fixes glitch)
