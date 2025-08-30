@@ -9,7 +9,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     size?: ButtonSize;
 }
 
-const iconSize = 35
+const iconSize = 40
 
 const sizeStyles: Record<ButtonSize, ReturnType<typeof css>> = {
     small: css`padding: 10px 20px; font-size: 1rem;`,
@@ -29,7 +29,7 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   font-weight: 500;
   cursor: pointer;
   ${({ $size }) => sizeStyles[$size]}
-  transition: width 0.5s ease, padding-inline 0.8s cubic-bezier(.2,.8,.2,1), transform 0.1s ease, box-shadow 0.2s ease;
+  transition: width 0.5s ease, padding-inline 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.1s ease, box-shadow 0.2s ease;
   box-shadow: 4px 7px 8px rgba(23, 107, 255, 0.35);
 
   &:hover {
@@ -49,6 +49,16 @@ const IconWrapper = styled.span`
   display: inline-block;
 `;
 
+const IconCheckmark = styled.span<{ $show: boolean }>`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: ${({ $show }) => ($show ? 1 : 0)};
+  transition: opacity 0.3s ease;
+`;
+
 const ButtonText = styled.span<{ $fade: boolean }>`
   margin-left: ${({ $fade }) => ($fade ? 0 : "10px")};
   white-space: nowrap;
@@ -65,6 +75,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
     ...props
 }) => {
     const Icon = iconName ? ICONS[iconName] : null;
+    const CheckMarkIcon = ICONS['fa:check'];
 
     const buttonRef = useRef<HTMLButtonElement>(null);
     const iconRef = useRef<HTMLSpanElement>(null);
@@ -98,7 +109,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
 
         // delay
         await new Promise((resolve) => setTimeout(resolve, 200))
-        
+
         // make button perfectly round
         button.style.borderRadius = "50%";
 
@@ -111,11 +122,11 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
 
         // delay
         await new Promise((resolve) => setTimeout(resolve, 800))
-        
+
         // button squeeze out
         button.style.paddingInline = `${padding}px`;
 
-        // icon fade out
+        // icon fade out & check mark fade in
         setShowCheckMark(true)
     };
 
@@ -130,6 +141,9 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         <StyledButton ref={buttonRef} $size={size} onClick={handleClick} {...props}>
             <IconWrapper ref={iconRef}>
                 {Icon && !showCheckMark && <Icon size={iconSize} color="currentColor" />}
+                <IconCheckmark $show={showCheckMark}>
+                    {CheckMarkIcon && <CheckMarkIcon size={iconSize} color="currentColor" />}
+                </IconCheckmark>
             </IconWrapper>
             <ButtonText $fade={fadeText}>{children}</ButtonText>
         </StyledButton>
