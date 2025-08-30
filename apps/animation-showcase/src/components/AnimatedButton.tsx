@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import styled, { css } from "styled-components";
 import { ICONS, type IconName } from "./icons";
+import type { IconBaseProps } from "react-icons";
 
 type ButtonSize = "small" | "medium" | "large";
 
@@ -76,8 +77,8 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
     onClick,
     ...props
 }) => {
-    const Icon = iconName ? ICONS[iconName] : null;
-    const CheckMarkIcon = ICONS['fa:check'];
+    const Icon = (iconName ? ICONS[iconName] : null) as unknown as React.ComponentType<IconBaseProps> | null;
+    const CheckMarkIcon = ICONS["fa:check"] as unknown as React.ComponentType<IconBaseProps>;
 
     // set icon size based on button size
     let iconSize = 40
