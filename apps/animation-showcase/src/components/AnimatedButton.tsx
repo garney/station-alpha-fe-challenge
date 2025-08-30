@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import styled, { css } from "styled-components";
 import { ICONS, type IconName } from "./icons";
 import type { IconBaseProps } from "react-icons";
+import { usePrefersReducedMotion } from './../utils/reducedMotion'
 
 type ButtonSize = "small" | "medium" | "large";
 
@@ -91,7 +92,14 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
     const [hideText, setHideText] = useState(false);
     const [showCheckMark, setShowCheckMark] = useState(false);
 
+    const prefersReducedMotion = usePrefersReducedMotion();
+
     const handleClick = async () => {
+
+        // conditional skip animation
+        if (prefersReducedMotion) {
+            return;
+        }
 
         // delay
         await new Promise((resolve) => setTimeout(resolve, 350))
@@ -164,18 +172,18 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
     }, [buttonWidth]);
 
     return (
-        <StyledButton 
-            ref={buttonRef} 
-            type="button" 
-            $size={size} 
-            onClick={handleClick} 
+        <StyledButton
+            ref={buttonRef}
+            type="button"
+            $size={size}
+            onClick={handleClick}
             aria-label={`${textStart} button`}
             {...props}
         >
             <IconWrapper ref={iconRef} $iconSize={iconSize}>
                 {Icon && !showCheckMark && <Icon size={iconSize} color="currentColor" aria-hidden="true" />}
                 {showCheckMark && <IconCheckmark>
-                    {CheckMarkIcon && <CheckMarkIcon size={iconSize} color="currentColor" aria-hidden="true"/>}
+                    {CheckMarkIcon && <CheckMarkIcon size={iconSize} color="currentColor" aria-hidden="true" />}
                 </IconCheckmark>}
             </IconWrapper>
             <ButtonText $fade={hideText}>{!showCheckMark ? textStart : textEnd}</ButtonText>
