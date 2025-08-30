@@ -9,6 +9,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     size?: ButtonSize;
 }
 
+const iconSize = 35
+
 const sizeStyles: Record<ButtonSize, ReturnType<typeof css>> = {
     small: css`padding: 10px 20px; font-size: 1rem;`,
     medium: css`padding: 12px 24px; font-size: 1.2rem;`,
@@ -40,8 +42,11 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
 `;
 
 const IconWrapper = styled.span`
-  line-height: 0;
-  display: inline-flex;
+  position: relative;
+  width: ${iconSize}px;
+  height: ${iconSize}px;
+  flex: 0 0 ${iconSize}px; /* reserve space in the flex row */
+  display: inline-block;
 `;
 
 const ButtonText = styled.span<{ $fade: boolean }>`
@@ -66,11 +71,12 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
 
     const [buttonWidth, setButtonWidth] = useState<number | null>(null);
     const [fadeText, setFadeText] = useState(false);
+    const [showCheckMark, setShowCheckMark] = useState(false);
 
     const handleClick = async () => {
 
         // delay
-        await new Promise((resolve) => setTimeout(resolve, 250))
+        await new Promise((resolve) => setTimeout(resolve, 350))
 
         // get button width
         if (!buttonWidth && buttonRef.current) {
@@ -109,6 +115,8 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         // button squeeze out
         button.style.paddingInline = `${padding}px`;
 
+        // icon fade out
+        setShowCheckMark(true)
     };
 
     // set button width (fixes glitch)
@@ -121,7 +129,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
     return (
         <StyledButton ref={buttonRef} $size={size} onClick={handleClick} {...props}>
             <IconWrapper ref={iconRef}>
-                {Icon && <Icon size={35} color="currentColor" />}
+                {Icon && !showCheckMark && <Icon size={iconSize} color="currentColor" />}
             </IconWrapper>
             <ButtonText $fade={fadeText}>{children}</ButtonText>
         </StyledButton>
