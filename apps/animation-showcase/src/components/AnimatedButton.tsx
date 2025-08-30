@@ -128,7 +128,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         button.style.paddingInline = `${newPadding}px`;
 
         // delay
-        await new Promise((resolve) => setTimeout(resolve, 800))
+        await new Promise((resolve) => setTimeout(resolve, 900))
 
         // button squeeze out
         button.style.paddingInline = `${padding}px`;
@@ -137,7 +137,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         setShowCheckMark(true)
 
         // delay
-        await new Promise((resolve) => setTimeout(resolve, 800))
+        await new Promise((resolve) => setTimeout(resolve, 1000))
 
         // make button bigger (revert styles)
         button.style.width = originalStyles.width;
@@ -145,7 +145,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         button.style.paddingInline = originalStyles.paddingInline;
 
         // delay
-        await new Promise((resolve) => setTimeout(resolve, 140))
+        await new Promise((resolve) => setTimeout(resolve, 144))
 
         // show text again (textEnd)
         setHideText(false);
