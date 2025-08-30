@@ -4,6 +4,8 @@ import { ICONS, type IconName } from "./icons";
 
 type ButtonSize = "small" | "medium" | "large";
 
+type IconSize = number
+
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     textStart: string
     textEnd: string
@@ -11,12 +13,10 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     size?: ButtonSize;
 }
 
-const iconSize = 40
-
 const sizeStyles: Record<ButtonSize, ReturnType<typeof css>> = {
-    small: css`padding: 10px 20px; font-size: 1rem;`,
-    medium: css`padding: 12px 24px; font-size: 1.2rem;`,
-    large: css`padding: 15px 35px; font-size: 1.4rem;`,
+    small: css`padding: 12px 24px; font-size: 1rem;`,
+    medium: css`padding: 15px 30px; font-size: 1.2rem;`,
+    large: css`padding: 20px 40px; font-size: 1.4rem;`,
 };
 
 const StyledButton = styled.button<{ $size: ButtonSize }>`
@@ -43,11 +43,11 @@ const StyledButton = styled.button<{ $size: ButtonSize }>`
   }
 `;
 
-const IconWrapper = styled.span`
+const IconWrapper = styled.span<{ $iconSize: IconSize }>`
   position: relative;
-  width: ${iconSize}px;
-  height: ${iconSize}px;
-  flex: 0 0 ${iconSize}px; /* reserve space in the flex row */
+  width: ${({ $iconSize }) => `${$iconSize}px`};
+  height: ${({ $iconSize }) => `${$iconSize}px`};
+  flex: 0 0 ${({ $iconSize }) => `${$iconSize}px`};
   display: inline-block;
 `;
 
@@ -78,6 +78,10 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
 }) => {
     const Icon = iconName ? ICONS[iconName] : null;
     const CheckMarkIcon = ICONS['fa:check'];
+
+    // set icon size based on button size
+    let iconSize = 40
+    size === 'small' ? iconSize = 25 : size === 'medium' ? iconSize = 28 : size === 'large' ? iconSize = 40 : iconSize = 40
 
     const buttonRef = useRef<HTMLButtonElement>(null);
     const iconRef = useRef<HTMLSpanElement>(null);
@@ -160,7 +164,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
 
     return (
         <StyledButton ref={buttonRef} $size={size} onClick={handleClick} {...props}>
-            <IconWrapper ref={iconRef}>
+            <IconWrapper ref={iconRef} $iconSize={iconSize}>
                 {Icon && !showCheckMark && <Icon size={iconSize} color="currentColor" />}
                 {showCheckMark && <IconCheckmark>
                     {CheckMarkIcon && <CheckMarkIcon size={iconSize} color="currentColor" />}
