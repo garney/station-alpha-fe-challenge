@@ -29,7 +29,7 @@ const App: React.FC = () => {
           <h2>Your Solution</h2>
           <p>Implement your animated button component and showcase it below:</p>
           <div className="solution-demo">
-            <AnimatedButton size="large" iconName="io:plane" >Book a flight</AnimatedButton>
+            <AnimatedButton size="large" iconName="io:plane" textStart="Book a flight" textEnd="Flight booked" />
           </div>
         </section>
       </main>

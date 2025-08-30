@@ -5,6 +5,8 @@ import { ICONS, type IconName } from "./icons";
 type ButtonSize = "small" | "medium" | "large";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    textStart: string
+    textEnd: string
     iconName?: IconName;
     size?: ButtonSize;
 }
@@ -49,13 +51,12 @@ const IconWrapper = styled.span`
   display: inline-block;
 `;
 
-const IconCheckmark = styled.span<{ $show: boolean }>`
+const IconCheckmark = styled.span`
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: ${({ $show }) => ($show ? 1 : 0)};
   transition: opacity 0.3s ease;
 `;
 
@@ -68,7 +69,8 @@ const ButtonText = styled.span<{ $fade: boolean }>`
 `;
 
 export const AnimatedButton: React.FC<ButtonProps> = ({
-    children,
+    textStart,
+    textEnd,
     iconName,
     size = "large",
     onClick,
@@ -81,7 +83,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
     const iconRef = useRef<HTMLSpanElement>(null);
 
     const [buttonWidth, setButtonWidth] = useState<number | null>(null);
-    const [fadeText, setFadeText] = useState(false);
+    const [hideText, setHideText] = useState(false);
     const [showCheckMark, setShowCheckMark] = useState(false);
 
     const handleClick = async () => {
@@ -95,16 +97,22 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         }
 
         // fade button text & center icon
-        setFadeText(true);
+        setHideText(true);
 
         // delay
         await new Promise((resolve) => setTimeout(resolve, 400))
 
-        // make button shrink
+        // get styles before changes
         if (!buttonRef.current || !iconRef.current) return;
         const button = buttonRef.current;
-        const height = button.offsetHeight;
-        button.style.width = `${height}px`;
+        const styles = window.getComputedStyle(button);
+        const originalStyles = {
+            width: styles.width,
+            borderRadius: styles.borderRadius,
+            paddingInline: styles.getPropertyValue("padding-inline"),
+        };
+
+        // make button shrink
         button.style.width = `0px`;
 
         // delay
@@ -114,7 +122,6 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         button.style.borderRadius = "50%";
 
         // button squeeze in
-        const styles = window.getComputedStyle(button);
         const paddingInline = styles.getPropertyValue("padding-inline");
         const padding = parseFloat(paddingInline);
         const newPadding = padding * 0.85;
@@ -128,6 +135,20 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
 
         // icon fade out & check mark fade in
         setShowCheckMark(true)
+
+        // delay
+        await new Promise((resolve) => setTimeout(resolve, 800))
+
+        // make button bigger (revert styles)
+        button.style.width = originalStyles.width;
+        button.style.borderRadius = originalStyles.borderRadius;
+        button.style.paddingInline = originalStyles.paddingInline;
+
+        // delay
+        await new Promise((resolve) => setTimeout(resolve, 140))
+
+        // show text again (textEnd)
+        setHideText(false);
     };
 
     // set button width (fixes glitch)
@@ -141,11 +162,11 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
         <StyledButton ref={buttonRef} $size={size} onClick={handleClick} {...props}>
             <IconWrapper ref={iconRef}>
                 {Icon && !showCheckMark && <Icon size={iconSize} color="currentColor" />}
-                <IconCheckmark $show={showCheckMark}>
+                {showCheckMark && <IconCheckmark>
                     {CheckMarkIcon && <CheckMarkIcon size={iconSize} color="currentColor" />}
-                </IconCheckmark>
+                </IconCheckmark>}
             </IconWrapper>
-            <ButtonText $fade={fadeText}>{children}</ButtonText>
+            <ButtonText $fade={hideText}>{!showCheckMark ? textStart : textEnd}</ButtonText>
         </StyledButton>
     );
 };
