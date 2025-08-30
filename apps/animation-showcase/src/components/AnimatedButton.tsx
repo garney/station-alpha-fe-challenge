@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, MutableRefObject } from "react";
 import styled, { css } from "styled-components";
 import { ICONS, type IconName } from "./icons";
 import type { IconBaseProps } from "react-icons";
@@ -13,6 +13,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     textEnd: string
     iconName?: IconName;
     size?: ButtonSize;
+    onClick?: React.MouseEventHandler<HTMLButtonElement>;
 }
 
 const sizeStyles: Record<ButtonSize, ReturnType<typeof css>> = {
@@ -82,11 +83,11 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
     const CheckMarkIcon = ICONS["fa:check"] as unknown as React.ComponentType<IconBaseProps>;
 
     // set icon size based on button size
-    let iconSize = 40
+    let iconSize: number = 40
     size === 'small' ? iconSize = 25 : size === 'medium' ? iconSize = 28 : size === 'large' ? iconSize = 40 : iconSize = 40
 
-    const buttonRef = useRef<HTMLButtonElement>(null);
-    const iconRef = useRef<HTMLSpanElement>(null);
+    const buttonRef: MutableRefObject<HTMLButtonElement | null> = useRef(null);
+    const iconRef: MutableRefObject<HTMLSpanElement | null> = useRef(null);
 
     const [buttonWidth, setButtonWidth] = useState<number | null>(null);
     const [hideText, setHideText] = useState(false);
@@ -94,7 +95,7 @@ export const AnimatedButton: React.FC<ButtonProps> = ({
 
     const prefersReducedMotion = usePrefersReducedMotion();
 
-    const handleClick = async () => {
+    const handleClick = async (): Promise<void> => {
 
         // conditional skip animation
         if (prefersReducedMotion) {
