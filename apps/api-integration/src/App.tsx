@@ -71,7 +71,7 @@ function App() {
             setError(null);
             const meta = await getCityMeta(location)
             const weather = await getWeather(meta.data[0].lat, meta.data[0].lon)
-            setWeatherData(weather)
+            setWeatherData(weather.data)
             setIsLoading(false)
             setError(null);
         }

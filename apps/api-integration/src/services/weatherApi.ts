@@ -48,7 +48,7 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
     let response: any = {}
     try {
         response = await fetch(url);
-        if (!response.ok) throw new Error('some error')
+        if (!response.ok) throw new Error()
         const data = await response.json();
         const dataMap: GeoLocation = data.map(p => ({
             name: p.name,
@@ -83,20 +83,34 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
  * @param long - Longitude of location
  * @returns Promise with weather data
  */
-export const getWeather = async (lat: number, lon: number): Promise<WeatherData> => {
+export const getWeather = async (lat: number, lon: number): Promise<SuccessResponse | ErrorResponse> => {
+    let response: any = {}
     try {
         const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
         const response = await fetch(url)
+        if (!response.ok) throw new Error()
         const data = await response.json();
         // limit forecast to 5 days
         if (Array.isArray(data.daily)) {
             data.daily = data.daily.slice(0, 5);
         }
-        console.log('data: ', data)
-        return transformWeatherData(data);
+        // standardise response
+        const success: SuccessResponse = {
+            success: true,
+            data: transformWeatherData(data)
+        };
+        return success
     } catch (error) {
-        console.error('Error fetching current weather:', error);
-        throw error;
+        const message = await response.json()
+        // standardise response
+        const fail: ErrorResponse = {
+            success: false,
+            error: {
+                code: message?.cod,
+                message: getErrorMessage(message?.cod) || error as string
+            }
+        }
+        return fail
     }
 };
 
