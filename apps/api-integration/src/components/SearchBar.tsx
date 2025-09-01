@@ -83,8 +83,10 @@ export const SearchBar = ({ onSearch, searchHistory, addToSearchHistory }: Searc
                             }
                         }}
                         onBlur={() => {
-                            setShowSuggestions(false);
-                            setShowHistory(false);
+                            setTimeout(() => {
+                                setShowSuggestions(false);
+                                setShowHistory(false);
+                            }, 200);
                         }}
                         placeholder="Search for a city..."
                         className="search-input"
