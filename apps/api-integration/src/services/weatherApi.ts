@@ -143,9 +143,13 @@ export const getWeatherAlerts = async (location: string): Promise<WeatherData> =
  * @param query - Partial location name
  * @returns Promise with location suggestions
  */
-export const searchLocations = async (query: string): Promise<any> => {
+export const searchLocations = async (query: string): Promise<SuccessResponse | ErrorResponse> => {
+    let response: any = {}
     try {
         const queryCities = await getCityMeta(query, 5);
+        if (!queryCities.success) {
+            return queryCities;
+        }
         const results = queryCities.data.map((location: GeoLocation) => ({
             id: crypto.randomUUID(),
             name: `${location.name}${location.state ? `, ${location.state}` : ''}${location.country ? `, ${location.country}` : ''}`,
@@ -154,10 +158,23 @@ export const searchLocations = async (query: string): Promise<any> => {
             country: location.country,
             state: location.state
         }));
-        return results
+        // standardise response
+        const success: SuccessResponse = {
+            success: true,
+            data: results
+        };
+        return success
     } catch (error) {
-        console.error('Error searching locations:', error);
-        throw error;
+        const message = await response.json()
+        // standardise response
+        const fail: ErrorResponse = {
+            success: false,
+            error: {
+                code: message?.cod,
+                message: getErrorMessage(message?.cod) || error as string
+            }
+        }
+        return fail
     }
 };
 
