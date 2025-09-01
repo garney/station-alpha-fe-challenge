@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import './App.css'
-import { getCityMeta, getCurrentWeather } from './services/weatherApi'
+import { getCityMeta, getWeather } from './services/weatherApi'
 import { CurrentWeather } from './components/CurrentWeather'
+import { Forecast } from './components/Forecast'
 import { SearchBar } from './components/SearchBar'
 
 export interface WeatherData {
@@ -69,7 +70,7 @@ function App() {
             setIsLoading(true)
             setError(null);
             const meta = await getCityMeta(location)
-            const weather = await getCurrentWeather(meta.data[0].lat, meta.data[0].lon)
+            const weather = await getWeather(meta.data[0].lat, meta.data[0].lon)
             setWeatherData(weather)
             setIsLoading(false)
             setError(null);
@@ -173,8 +174,7 @@ function App() {
 
                                 {/* Forecast Placeholder */}
                                 <div className="forecast">
-                                    <h3>Forecast Placeholder</h3>
-                                    <p>Implement the 5-day forecast here</p>
+                                    <Forecast weatherData={weatherData} />
                                 </div>
 
                                 {/* Weather Map Placeholder */}

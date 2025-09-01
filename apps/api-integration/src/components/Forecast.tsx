@@ -4,7 +4,7 @@ interface ForecastProps {
   weatherData: WeatherData;
 }
 
-const Forecast = ({ weatherData }: ForecastProps) => {
+export const Forecast = ({ weatherData }: ForecastProps) => {
   // Check if forecast data exists
   if (!weatherData.forecast || !weatherData.forecast.forecastday) {
     return (
@@ -49,5 +49,3 @@ const Forecast = ({ weatherData }: ForecastProps) => {
     </div>
   );
 };
-
-export default Forecast; 

@@ -83,36 +83,19 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
  * @param long - Longitude of location
  * @returns Promise with weather data
  */
-export const getCurrentWeather = async (lat: number, lon: number): Promise<WeatherData> => {
+export const getWeather = async (lat: number, lon: number): Promise<WeatherData> => {
     try {
         const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
         const response = await fetch(url)
         const data = await response.json();
+        // limit forecast to 5 days
+        if (Array.isArray(data.daily)) {
+            data.daily = data.daily.slice(0, 5);
+        }
+        console.log('data: ', data)
         return transformWeatherData(data);
     } catch (error) {
         console.error('Error fetching current weather:', error);
-        throw error;
-    }
-};
-
-/**
- * Get forecast weather data for a location
- * @param location - City name, zip code, or coordinates
- * @param days - Number of days for forecast (1-10)
- * @returns Promise with weather forecast data
- */
-export const getWeatherForecast = async (location: string, days: number = 5): Promise<WeatherData> => {
-    try {
-        // TODO: Implement API call to get weather forecast
-        // Example:
-        // const response = await fetch(`${BASE_URL}/forecast.json?key=${API_KEY}&q=${location}&days=${days}`);
-        // if (!response.ok) throw new Error('Weather forecast not found');
-        // const data = await response.json();
-        // return transformWeatherData(data);
-
-        throw new Error('getWeatherForecast not implemented');
-    } catch (error) {
-        console.error('Error fetching weather forecast:', error);
         throw error;
     }
 };
@@ -214,7 +197,7 @@ const transformWeatherData = (data: OpenWeather): WeatherData => {
                     mintemp_c: day.temp.min,
                     condition: {
                         text: day.weather[0].description,
-                        icon: day.weather[0].icon
+                        icon: `${IMAGE_URL}/img/wn/${day.weather[0].icon || ''}@2x.png`
                     },
                     daily_chance_of_rain: day.pop * 100
                 }
