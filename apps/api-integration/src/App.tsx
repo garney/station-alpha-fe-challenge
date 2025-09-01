@@ -141,6 +141,9 @@ function App() {
                                 setCurrentWeatherData(location)
                             }}
                             searchHistory={searchHistory}
+                            onError={() => {
+                                setError("We can't load the weather for your selected city sorry!");
+                            }}
                             addToSearchHistory={(query) => {
                                 setSearchHistory(prev => [
                                     { query, timestamp: Date.now() },

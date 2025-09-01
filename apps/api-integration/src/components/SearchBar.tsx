@@ -3,12 +3,13 @@ import { SearchHistoryItem } from '../App';
 import { searchLocations } from '../services/weatherApi';
 
 interface SearchBarProps {
-    onSearch: (location: string) => void;
+    onSearch: (location: string) => Promise<void> | void;
+    onError?: (error: { code?: string | number; message: string }) => void;
     searchHistory: SearchHistoryItem[];
     addToSearchHistory: (query: string) => void;
 }
 
-export const SearchBar = ({ onSearch, searchHistory, addToSearchHistory }: SearchBarProps) => {
+export const SearchBar = ({ onSearch, onError, searchHistory, addToSearchHistory }: SearchBarProps) => {
     const [query, setQuery] = useState('');
     const [suggestions, setSuggestions] = useState<any[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -22,15 +23,26 @@ export const SearchBar = ({ onSearch, searchHistory, addToSearchHistory }: Searc
             }
             try {
                 const results = await searchLocations(query);
-                setSuggestions(results.filter(item => item.name.toLowerCase().includes(query.toLowerCase())));
-            } catch (error) {
-                console.error('Error fetching suggestions:', error);
+                if (!results.success) {
+                    onError?.({
+                        code: results.error.code,
+                        message: results.error.message
+                    });
+                    setSuggestions([]);
+                    return;
+                }
+                setSuggestions(results.data.filter(item => item.name.toLowerCase().includes(query.toLowerCase())));
+            } catch (error: any) {
                 setSuggestions([]);
+                onError?.({
+                    code: error?.code,
+                    message: error?.message ?? 'Failed to fetch suggestions'
+                });
             }
         };
         const debounceTimer = setTimeout(fetchSuggestions, 500);
         return () => clearTimeout(debounceTimer);
-    }, [query]);
+    }, [query, onError]);
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
