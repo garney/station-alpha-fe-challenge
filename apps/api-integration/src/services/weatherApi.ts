@@ -1,9 +1,34 @@
 import { WeatherData } from '../App';
+import { getLocation, celsiusToFahrenheit, getWindDirection } from './../lib/helpers'
 
 const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 const BASE_URL = import.meta.env.VITE_OPENWEATHER_BASE_URL;
 
 type GeoPlace = { name: string; lat: number; lon: number; country?: string; state?: string };
+
+interface OpenWeather {
+    lat: number;
+    lon: number;
+    timezone: string;
+    timezone_offset: number;
+    current: {
+        temp: number
+        wind_gust: number
+        wind_deg: number
+        humidity: number
+        feels_like: number
+        uvi: number
+        weather: {
+            description: string
+            icon: string
+            id: number
+        }[]
+    };
+    minutely?: [];
+    hourly?: [];
+    daily?: [];
+    alerts?: [];
+};
 
 /**
  * Get meta data for a city
@@ -30,17 +55,16 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<GeoPlac
  * @returns Promise with weather data
  */
 export const getCurrentWeather = async (lat: number, lon: number): Promise<WeatherData> => {
-  try {
-    const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
-    const response = await fetch(url)
-    const data = await response.json();
-    
-    // return transformWeatherData(data);
-    
-  } catch (error) {
-    console.error('Error fetching current weather:', error);
-    throw error;
-  }
+    try {
+        const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
+        const response = await fetch(url)
+        const data = await response.json();
+        return transformWeatherData(data);
+
+    } catch (error) {
+        console.error('Error fetching current weather:', error);
+        throw error;
+    }
 };
 
 /**
@@ -50,19 +74,19 @@ export const getCurrentWeather = async (lat: number, lon: number): Promise<Weath
  * @returns Promise with weather forecast data
  */
 export const getWeatherForecast = async (location: string, days: number = 5): Promise<WeatherData> => {
-  try {
-    // TODO: Implement API call to get weather forecast
-    // Example:
-    // const response = await fetch(`${BASE_URL}/forecast.json?key=${API_KEY}&q=${location}&days=${days}`);
-    // if (!response.ok) throw new Error('Weather forecast not found');
-    // const data = await response.json();
-    // return transformWeatherData(data);
-    
-    throw new Error('getWeatherForecast not implemented');
-  } catch (error) {
-    console.error('Error fetching weather forecast:', error);
-    throw error;
-  }
+    try {
+        // TODO: Implement API call to get weather forecast
+        // Example:
+        // const response = await fetch(`${BASE_URL}/forecast.json?key=${API_KEY}&q=${location}&days=${days}`);
+        // if (!response.ok) throw new Error('Weather forecast not found');
+        // const data = await response.json();
+        // return transformWeatherData(data);
+
+        throw new Error('getWeatherForecast not implemented');
+    } catch (error) {
+        console.error('Error fetching weather forecast:', error);
+        throw error;
+    }
 };
 
 /**
@@ -71,19 +95,19 @@ export const getWeatherForecast = async (location: string, days: number = 5): Pr
  * @returns Promise with weather alerts data
  */
 export const getWeatherAlerts = async (location: string): Promise<WeatherData> => {
-  try {
-    // TODO: Implement API call to get weather alerts
-    // Example:
-    // const response = await fetch(`${BASE_URL}/forecast.json?key=${API_KEY}&q=${location}&alerts=yes`);
-    // if (!response.ok) throw new Error('Weather alerts not found');
-    // const data = await response.json();
-    // return transformWeatherData(data);
-    
-    throw new Error('getWeatherAlerts not implemented');
-  } catch (error) {
-    console.error('Error fetching weather alerts:', error);
-    throw error;
-  }
+    try {
+        // TODO: Implement API call to get weather alerts
+        // Example:
+        // const response = await fetch(`${BASE_URL}/forecast.json?key=${API_KEY}&q=${location}&alerts=yes`);
+        // if (!response.ok) throw new Error('Weather alerts not found');
+        // const data = await response.json();
+        // return transformWeatherData(data);
+
+        throw new Error('getWeatherAlerts not implemented');
+    } catch (error) {
+        console.error('Error fetching weather alerts:', error);
+        throw error;
+    }
 };
 
 /**
@@ -92,18 +116,18 @@ export const getWeatherAlerts = async (location: string): Promise<WeatherData> =
  * @returns Promise with location suggestions
  */
 export const searchLocations = async (query: string): Promise<any[]> => {
-  try {
-    // TODO: Implement API call to search locations
-    // Example:
-    // const response = await fetch(`${BASE_URL}/search.json?key=${API_KEY}&q=${query}`);
-    // if (!response.ok) throw new Error('Location search failed');
-    // return response.json();
-    
-    throw new Error('searchLocations not implemented');
-  } catch (error) {
-    console.error('Error searching locations:', error);
-    throw error;
-  }
+    try {
+        // TODO: Implement API call to search locations
+        // Example:
+        // const response = await fetch(`${BASE_URL}/search.json?key=${API_KEY}&q=${query}`);
+        // if (!response.ok) throw new Error('Location search failed');
+        // return response.json();
+
+        throw new Error('searchLocations not implemented');
+    } catch (error) {
+        console.error('Error searching locations:', error);
+        throw error;
+    }
 };
 
 /**
@@ -111,59 +135,61 @@ export const searchLocations = async (query: string): Promise<any[]> => {
  * @param data - Raw data from API
  * @returns Transformed WeatherData object
  */
-const transformWeatherData = (data: any): WeatherData => {
-  // TODO: Implement data transformation from API response to WeatherData format
-  // This will depend on the specific API you choose
-  
-  // Example placeholder implementation:
-  return {
-    location: {
-      name: data.location?.name || 'Unknown',
-      country: data.location?.country || 'Unknown',
-      lat: data.location?.lat || 0,
-      lon: data.location?.lon || 0
-    },
-    current: {
-      temp_c: data.current?.temp_c || 0,
-      temp_f: data.current?.temp_f || 0,
-      condition: {
-        text: data.current?.condition?.text || 'Unknown',
-        icon: data.current?.condition?.icon || '',
-        code: data.current?.condition?.code || 0
-      },
-      wind_kph: data.current?.wind_kph || 0,
-      wind_dir: data.current?.wind_dir || 'N',
-      humidity: data.current?.humidity || 0,
-      feelslike_c: data.current?.feelslike_c || 0,
-      feelslike_f: data.current?.feelslike_f || 0,
-      uv: data.current?.uv || 0
-    },
-    forecast: data.forecast ? {
-      forecastday: data.forecast.forecastday.map((day: any) => ({
-        date: day.date,
-        day: {
-          maxtemp_c: day.day.maxtemp_c,
-          mintemp_c: day.day.mintemp_c,
-          condition: {
-            text: day.day.condition.text,
-            icon: day.day.condition.icon
-          },
-          daily_chance_of_rain: day.day.daily_chance_of_rain
-        }
-      }))
-    } : undefined,
-    alerts: data.alerts ? {
-      alert: data.alerts.alert.map((alert: any) => ({
-        headline: alert.headline,
-        severity: alert.severity,
-        urgency: alert.urgency,
-        areas: alert.areas,
-        desc: alert.desc,
-        effective: alert.effective,
-        expires: alert.expires
-      }))
-    } : undefined
-  };
+const transformWeatherData = (data: OpenWeather): WeatherData => {
+    console.log('data: ', data)
+
+    const object = {
+        location: {
+            name: getLocation(data.timezone).city || 'Unknown',
+            country: getLocation(data.timezone).country || 'Unknown',
+            lat: data.lat || 0,
+            lon: data.lon || 0
+        },
+        current: {
+            temp_c: data.current?.temp || 0,
+            temp_f: celsiusToFahrenheit(data.current?.temp) || 0,
+            condition: {
+                text: data.current.weather[0]?.description || 'Unknown',
+                icon: data.current.weather[0]?.icon || '',
+                code: data.current.weather[0]?.id || 0
+            },
+            wind_kph: data.current?.wind_gust || 0,
+            wind_dir: getWindDirection(data.current?.wind_deg) || 'N',
+            humidity: data.current?.humidity || 0,
+            feelslike_c: data.current?.feels_like || 0,
+            feelslike_f: celsiusToFahrenheit(data.current?.feels_like) || 0,
+            uv: data.current?.uvi || 0
+        },
+        forecast: data.daily ? {
+            forecastday: data.daily.map((day: any) => ({
+                date: new Date(day.dt * 1000).toISOString().split('T')[0],
+                day: {
+                    maxtemp_c: day.temp.max,
+                    mintemp_c: day.temp.min,
+                    condition: {
+                        text: day.weather[0].description,
+                        icon: day.weather[0].icon
+                    },
+                    daily_chance_of_rain: day.pop * 100
+                }
+            }))
+        } : [],
+        alerts: data.alerts ? {
+            alert: data.alerts.alert.map((alert: any) => ({
+                headline: alert.headline,
+                severity: alert.severity,
+                urgency: alert.urgency,
+                areas: alert.areas,
+                desc: alert.desc,
+                effective: alert.effective,
+                expires: alert.expires
+            }))
+        } : []
+    };
+
+    console.log('object: ', object)
+
+    return object
 };
 
 /**
@@ -175,14 +201,14 @@ const transformWeatherData = (data: any): WeatherData => {
  * @returns Map URL string
  */
 export const getWeatherMapUrl = (lat: number, lon: number, zoom: number = 10, type: string = 'precipitation'): string => {
-  // TODO: Implement weather map URL generation
-  // This will depend on the specific mapping service you choose
-  
-  // Example placeholder implementation using OpenWeatherMap (you'll need a separate API key):
-  // return `https://tile.openweathermap.org/map/${type}/${zoom}/${lat}/${lon}.png?appid=${API_KEY}`;
-  
-  // For now, return a placeholder:
-  return `https://placekitten.com/500/300?lat=${lat}&lon=${lon}&zoom=${zoom}&type=${type}`;
+    // TODO: Implement weather map URL generation
+    // This will depend on the specific mapping service you choose
+
+    // Example placeholder implementation using OpenWeatherMap (you'll need a separate API key):
+    // return `https://tile.openweathermap.org/map/${type}/${zoom}/${lat}/${lon}.png?appid=${API_KEY}`;
+
+    // For now, return a placeholder:
+    return `https://placekitten.com/500/300?lat=${lat}&lon=${lon}&zoom=${zoom}&type=${type}`;
 };
 
 /**
@@ -192,12 +218,12 @@ export const getWeatherMapUrl = (lat: number, lon: number, zoom: number = 10, ty
  * @param expirationMinutes - Cache expiration in minutes
  */
 export const cacheWeatherData = (key: string, data: any, expirationMinutes: number = 30): void => {
-  const now = new Date();
-  const item = {
-    data,
-    expiry: now.getTime() + expirationMinutes * 60 * 1000,
-  };
-  localStorage.setItem(key, JSON.stringify(item));
+    const now = new Date();
+    const item = {
+        data,
+        expiry: now.getTime() + expirationMinutes * 60 * 1000,
+    };
+    localStorage.setItem(key, JSON.stringify(item));
 };
 
 /**
@@ -206,16 +232,16 @@ export const cacheWeatherData = (key: string, data: any, expirationMinutes: numb
  * @returns Cached data or null if expired/not found
  */
 export const getCachedWeatherData = (key: string): any | null => {
-  const itemStr = localStorage.getItem(key);
-  if (!itemStr) return null;
-  
-  const item = JSON.parse(itemStr);
-  const now = new Date();
-  
-  if (now.getTime() > item.expiry) {
-    localStorage.removeItem(key);
-    return null;
-  }
-  
-  return item.data;
+    const itemStr = localStorage.getItem(key);
+    if (!itemStr) return null;
+
+    const item = JSON.parse(itemStr);
+    const now = new Date();
+
+    if (now.getTime() > item.expiry) {
+        localStorage.removeItem(key);
+        return null;
+    }
+
+    return item.data;
 }; 
