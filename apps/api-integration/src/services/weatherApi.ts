@@ -3,6 +3,7 @@ import { getLocation, celsiusToFahrenheit, getWindDirection } from './../lib/hel
 
 const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 const BASE_URL = import.meta.env.VITE_OPENWEATHER_BASE_URL;
+const IMAGE_URL = import.meta.env.VITE_OPENWEATHER_IMAGE_URL;
 
 type GeoPlace = { name: string; lat: number; lon: number; country?: string; state?: string };
 
@@ -60,7 +61,6 @@ export const getCurrentWeather = async (lat: number, lon: number): Promise<Weath
         const response = await fetch(url)
         const data = await response.json();
         return transformWeatherData(data);
-
     } catch (error) {
         console.error('Error fetching current weather:', error);
         throw error;
@@ -136,8 +136,6 @@ export const searchLocations = async (query: string): Promise<any[]> => {
  * @returns Transformed WeatherData object
  */
 const transformWeatherData = (data: OpenWeather): WeatherData => {
-    console.log('data: ', data)
-
     const object = {
         location: {
             name: getLocation(data.timezone).city || 'Unknown',
@@ -150,7 +148,7 @@ const transformWeatherData = (data: OpenWeather): WeatherData => {
             temp_f: celsiusToFahrenheit(data.current?.temp) || 0,
             condition: {
                 text: data.current.weather[0]?.description || 'Unknown',
-                icon: data.current.weather[0]?.icon || '',
+                icon: `${IMAGE_URL}/img/wn/${data.current.weather[0]?.icon || ''}@2x.png`,
                 code: data.current.weather[0]?.id || 0
             },
             wind_kph: data.current?.wind_gust || 0,
@@ -173,7 +171,7 @@ const transformWeatherData = (data: OpenWeather): WeatherData => {
                     daily_chance_of_rain: day.pop * 100
                 }
             }))
-        } : [],
+        } : undefined,
         alerts: data.alerts ? {
             alert: data.alerts.alert.map((alert: any) => ({
                 headline: alert.headline,
@@ -184,11 +182,8 @@ const transformWeatherData = (data: OpenWeather): WeatherData => {
                 effective: alert.effective,
                 expires: alert.expires
             }))
-        } : []
+        } : undefined
     };
-
-    console.log('object: ', object)
-
     return object
 };
 

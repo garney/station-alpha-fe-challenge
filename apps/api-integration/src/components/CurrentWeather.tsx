@@ -4,7 +4,7 @@ interface CurrentWeatherProps {
   weatherData: WeatherData;
 }
 
-const CurrentWeather = ({ weatherData }: CurrentWeatherProps) => {
+export const CurrentWeather = ({ weatherData }: CurrentWeatherProps) => {
   const { location, current } = weatherData;
 
   return (
@@ -52,5 +52,3 @@ const CurrentWeather = ({ weatherData }: CurrentWeatherProps) => {
     </div>
   );
 };
-
-export default CurrentWeather; 

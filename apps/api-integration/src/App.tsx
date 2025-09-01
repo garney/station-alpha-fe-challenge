@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import { getCityMeta, getCurrentWeather } from './services/weatherApi'
+import { CurrentWeather } from './components/CurrentWeather'
 
 // Types for weather data
 export interface WeatherData {
@@ -77,6 +78,7 @@ function App() {
             const meta = await getCityMeta('Sydney,AU')
             if (mounted) return;
             const weather = await getCurrentWeather(meta[0].lat, meta[0].lon)
+            setWeatherData(weather)
             console.log('weather:', weather);
         }
         catch(error) {
@@ -85,7 +87,7 @@ function App() {
     }
     fetchData()
     return () => { mounted = false; };
-  }, []);
+  }, [setWeatherData]);
   
   return (
     <div className="weather-app">
@@ -166,10 +168,8 @@ function App() {
             
             {weatherData && (
               <div className="weather-content">
-                {/* Current Weather Placeholder */}
                 <div className="current-weather">
-                  <h3>Current Weather Placeholder</h3>
-                  <p>Implement the current weather display here</p>
+                    <CurrentWeather weatherData={weatherData} />
                 </div>
                 
                 {/* Forecast Placeholder */}
