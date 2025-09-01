@@ -73,21 +73,26 @@ function App() {
 
   useEffect(() => {
     let mounted = true;
+    setIsLoading(true)
+    setError(null);
+
     const fetchData = async () => {
         try {
             const meta = await getCityMeta('Sydney,AU')
             if (mounted) return;
             const weather = await getCurrentWeather(meta[0].lat, meta[0].lon)
             setWeatherData(weather)
-            console.log('weather:', weather);
+            setIsLoading(false)
+            setError(null);
         }
         catch(error) {
-            console.log('error getting meta: ', error)
+            setError(error as string);
         }
     }
     fetchData()
+    
     return () => { mounted = false; };
-  }, [setWeatherData]);
+  }, [setIsLoading, setWeatherData]);
   
   return (
     <div className="weather-app">
