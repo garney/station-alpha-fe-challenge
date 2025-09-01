@@ -41,7 +41,7 @@ export const cleanText = (name: string): string => {
   return name.replace(/_/g, " ");
 };
 
-export const getErrorMessage = (code: string): ErrorResponse => {
+export const getErrorMessage = (code: string): string => {
     const errorMessages: APIerror = {
         '400': 'Bad request, some fields are invalid',
         '401': 'Unauthorized, add or refresh your API key',
@@ -50,24 +50,18 @@ export const getErrorMessage = (code: string): ErrorResponse => {
         '5xx': 'Server error problem, try again shortly'
     };
     const numericCode = parseInt(code, 10);
+    // handle 400 errors
+    if (!isNaN(numericCode) && numericCode >= 400 && numericCode <= 499) {
+        console.log(errorMessages[code as keyof APIerror])
+        return errorMessages[code as keyof APIerror]
+    }
+    // handle 500 errors
     if (!isNaN(numericCode) && numericCode >= 500 && numericCode <= 599) {
-        // standardise response
-        const fail = {
-            success: false as const,
-            error: {
-                code: code,
-                message: errorMessages['5xx']
-            }
-        }
-        return fail
+        console.log(errorMessages['5xx'])
+        return errorMessages['5xx']
     }
-    // standardise response
-    const fail = {
-        success: false as const,
-        error: {
-            code: code,
-            message: errorMessages[code as keyof APIerror] ?? 'Unknown error'
-        }
-    }
-    return fail
+    // handle all other errors
+    const error = 'Unknown error'
+    console.log(error)
+    return error
 };
