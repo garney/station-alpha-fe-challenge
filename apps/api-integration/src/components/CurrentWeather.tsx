@@ -1,4 +1,5 @@
 import { WeatherData } from '../App';
+import { cleanText } from './../lib/helpers'
 
 interface CurrentWeatherProps {
   weatherData: WeatherData;
@@ -10,7 +11,7 @@ export const CurrentWeather = ({ weatherData }: CurrentWeatherProps) => {
   return (
     <div className="current-weather-container">
       <div className="location-info">
-        <h2>{location.name}</h2>
+        <h2>{cleanText(location.name)}</h2>
         <p className="country">{location.country}</p>
       </div>
 

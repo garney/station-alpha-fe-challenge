@@ -37,6 +37,10 @@ export const getWindDirection = (degrees: number): string => {
     return directions[index];
 }
 
+export const cleanText = (name: string): string => {
+  return name.replace(/_/g, " ");
+};
+
 export const getErrorMessage = (code: string): ErrorResponse => {
     const errorMessages: APIerror = {
         '400': 'Bad request, some fields are invalid',
