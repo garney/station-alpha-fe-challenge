@@ -5,9 +5,9 @@ const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 const BASE_URL = import.meta.env.VITE_OPENWEATHER_BASE_URL;
 const IMAGE_URL = import.meta.env.VITE_OPENWEATHER_IMAGE_URL;
 
-interface SuccessResponse {
+interface SuccessResponse<T> {
     success: true;
-    data: object;
+    data: T;
 }
 
 interface ErrorResponse {
@@ -18,7 +18,7 @@ interface ErrorResponse {
     };
 }
 
-interface GeoPlace { name: string; lat: number; lon: number; country?: string; state?: string };
+interface GeoLocation { id?: number, name: string; lat: number; lon: number; country?: string; state?: string };
 
 interface OpenWeather {
     lat: number;
@@ -57,7 +57,7 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
         response = await fetch(url);
         if (!response.ok) throw new Error('some error')
         const data = await response.json();
-        const dataMap: GeoPlace = data.map(p => ({
+        const dataMap: GeoLocation = data.map(p => ({
             name: p.name,
             lat: p.lat,
             lon: p.lon,
@@ -150,23 +150,17 @@ export const getWeatherAlerts = async (location: string): Promise<WeatherData> =
  * @param query - Partial location name
  * @returns Promise with location suggestions
  */
-export const searchLocations = async (query: string): Promise<any[]> => {
+export const searchLocations = async (query: string): Promise<any> => {
     try {
         const queryCities = await getCityMeta(query, 5);
-
-        console.log('queryCities: ', queryCities)
-
-        const results = queryCities.data.map((location, index) => ({
-            id: index,
+        const results = queryCities.data.map((location: GeoLocation) => ({
+            ...(location.id && { id: location.id }),
             name: `${location.name}${location.state ? `, ${location.state}` : ''}${location.country ? `, ${location.country}` : ''}`,
             lat: location.lat,
             lon: location.lon,
             country: location.country,
             state: location.state
         }));
-
-        console.error('results:', results);
-
         return results
     } catch (error) {
         console.error('Error searching locations:', error);

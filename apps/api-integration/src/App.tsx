@@ -69,8 +69,7 @@ function App() {
             setIsLoading(true)
             setError(null);
             const meta = await getCityMeta(location)
-            console.log('meta: ', meta)
-            const weather = await getCurrentWeather(meta[0].lat, meta[0].lon)
+            const weather = await getCurrentWeather(meta.data[0].lat, meta.data[0].lon)
             setWeatherData(weather)
             setIsLoading(false)
             setError(null);
