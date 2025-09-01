@@ -37,7 +37,7 @@ interface OpenWeather {
  * @param limit - Number of results returned
  * @returns Promise with object, of city meta, like Lat/Long positions etc.
  */
-export const getCityMeta = async (q: string, limit: number = 1): Promise<GeoPlace[]> => {
+export const getCityMeta = async (q: string, limit: number = 5): Promise<GeoPlace[]> => {
     const url = `${BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(q)}&limit=${limit}&appid=${API_KEY}`;
     try {
         const response = await fetch(url);
@@ -117,13 +117,17 @@ export const getWeatherAlerts = async (location: string): Promise<WeatherData> =
  */
 export const searchLocations = async (query: string): Promise<any[]> => {
     try {
-        // TODO: Implement API call to search locations
-        // Example:
-        // const response = await fetch(`${BASE_URL}/search.json?key=${API_KEY}&q=${query}`);
-        // if (!response.ok) throw new Error('Location search failed');
-        // return response.json();
-
-        throw new Error('searchLocations not implemented');
+        const queryCities = await getCityMeta(query, 5);
+        const results = queryCities.map((location, index) => ({
+            id: index,
+            name: `${location.name}${location.state ? `, ${location.state}` : ''}${location.country ? `, ${location.country}` : ''}`,
+            lat: location.lat,
+            lon: location.lon,
+            country: location.country,
+            state: location.state
+        }));
+        return results
+        
     } catch (error) {
         console.error('Error searching locations:', error);
         throw error;

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import './App.css'
 import { getCityMeta, getCurrentWeather } from './services/weatherApi'
 import { CurrentWeather } from './components/CurrentWeather'
@@ -64,28 +64,21 @@ function App() {
     const [error, setError] = useState<string | null>(null);
     const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
 
-    useEffect(() => {
-        let mounted = true;
-        setIsLoading(true)
-        setError(null);
-
-        const fetchData = async () => {
-            try {
-                const meta = await getCityMeta('Sydney,AU')
-                if (mounted) return;
-                const weather = await getCurrentWeather(meta[0].lat, meta[0].lon)
-                setWeatherData(weather)
-                setIsLoading(false)
-                setError(null);
-            }
-            catch (error) {
-                setError(error as string);
-            }
+    const setCurrentWeatherData = async (location: string) => {
+        try {
+            setIsLoading(true)
+            setError(null);
+            const meta = await getCityMeta(location)
+            console.log('meta: ', meta)
+            const weather = await getCurrentWeather(meta[0].lat, meta[0].lon)
+            setWeatherData(weather)
+            setIsLoading(false)
+            setError(null);
         }
-        // fetchData()
-
-        return () => { mounted = false; };
-    }, [setIsLoading, setWeatherData]);
+        catch (error) {
+            setError(error as string);
+        }
+    }
 
     return (
         <div className="weather-app">
@@ -145,6 +138,7 @@ function App() {
                     <div className="search-container">
                         <SearchBar
                             onSearch={(location) => {
+                                setCurrentWeatherData(location)
                                 console.log('Searching for:', location);
                             }}
                             searchHistory={searchHistory}
