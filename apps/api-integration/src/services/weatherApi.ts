@@ -176,15 +176,15 @@ const transformWeatherData = (data: OpenWeather): WeatherData => {
                 }
             }))
         } : undefined,
-        alerts: data.alerts ? {
-            alert: data.alerts.alert.map((alert: any) => ({
-                headline: alert.headline,
-                severity: alert.severity,
-                urgency: alert.urgency,
-                areas: alert.areas,
-                desc: alert.desc,
-                effective: alert.effective,
-                expires: alert.expires
+        alerts: data.alerts && data.alerts.length > 0 ? {
+            alert: data.alerts.map((alert: any) => ({
+                headline: alert.event || '',
+                severity: alert.severity || '',
+                urgency: alert.urgency || '',
+                areas: alert.areas || '',
+                desc: alert.description || '',
+                effective: '',
+                expires: ''
             }))
         } : undefined
     };
