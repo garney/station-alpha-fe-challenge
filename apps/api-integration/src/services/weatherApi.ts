@@ -31,10 +31,9 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<GeoPlac
  */
 export const getCurrentWeather = async (lat: number, lon: number): Promise<WeatherData> => {
   try {
-    const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
+    const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
     const response = await fetch(url)
     const data = await response.json();
-    return data?.current
     
     // return transformWeatherData(data);
     
