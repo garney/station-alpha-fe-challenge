@@ -6,6 +6,14 @@ interface APIerror {
     '5xx': string;
 }
 
+export interface ErrorResponse {
+    success: false;
+    error: {
+        code: string | number;
+        message: string;
+    };
+}
+
 export const getLocation = (cityCountry: string) => {
     const [country, city] = cityCountry.split('/');
     return { city, country };
@@ -29,7 +37,7 @@ export const getWindDirection = (degrees: number): string => {
     return directions[index];
 }
 
-export const getErrorMessage = (code: string): string => {
+export const getErrorMessage = (code: string): ErrorResponse => {
     const errorMessages: APIerror = {
         '400': 'Bad request, some fields are invalid',
         '401': 'Unauthorized, add or refresh your API key',
@@ -39,9 +47,23 @@ export const getErrorMessage = (code: string): string => {
     };
     const numericCode = parseInt(code, 10);
     if (!isNaN(numericCode) && numericCode >= 500 && numericCode <= 599) {
-        return errorMessages['5xx'];
+        // standardise response
+        const fail = {
+            success: false as const,
+            error: {
+                code: code,
+                message: errorMessages['5xx']
+            }
+        }
+        return fail
     }
-    const errorMessage = errorMessages[code as keyof APIerror] || `Unknown error (${code})`;
-    console.log('errorMessage: ', errorMessage)
-    return errorMessage
+    // standardise response
+    const fail = {
+        success: false as const,
+        error: {
+            code: code,
+            message: errorMessages[code as keyof APIerror] ?? 'Unknown error'
+        }
+    }
+    return fail
 };

@@ -1,4 +1,5 @@
 import { WeatherData } from '../App';
+import type { ErrorResponse } from '../lib/helpers';
 import { getLocation, celsiusToFahrenheit, getWindDirection, getErrorMessage } from './../lib/helpers'
 
 const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
@@ -8,14 +9,6 @@ const IMAGE_URL = import.meta.env.VITE_OPENWEATHER_IMAGE_URL;
 interface SuccessResponse<T> {
     success: true;
     data: T;
-}
-
-interface ErrorResponse {
-    success: false;
-    error: {
-        code: string | number;
-        message: string;
-    };
 }
 
 interface GeoLocation { id?: number, name: string; lat: number; lon: number; country?: string; state?: string };
