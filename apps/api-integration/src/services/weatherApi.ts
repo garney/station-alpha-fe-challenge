@@ -15,29 +15,29 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<GeoPlac
     const url = `${BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(q)}&limit=${limit}&appid=${API_KEY}`;
     try {
         const response = await fetch(url);
-        const data = (await response.json()) as any[];
+        const data = await response.json();
         return data.map(p => ({ name: p.name, lat: p.lat, lon: p.lon, country: p.country, state: p.state }));
     } catch (error) {
-        console.error('Error getting coordinates from city:', error);
+        console.error('Error getting city meta data:', error);
         throw error;
     }
 }
 
 /**
  * Get current weather data for a location
- * @param location - City name, zip code, or coordinates
+ * @param lat - Latitude of location
+ * @param long - Longitude of location
  * @returns Promise with weather data
  */
-export const getCurrentWeather = async (location: string): Promise<WeatherData> => {
+export const getCurrentWeather = async (lat: number, lon: number): Promise<WeatherData> => {
   try {
-    // TODO: Implement API call to get current weather
-    // Example: 
-    // const response = await fetch(`${BASE_URL}/current.json?key=${API_KEY}&q=${location}`);
-    // if (!response.ok) throw new Error('Weather data not found');
-    // const data = await response.json();
+    const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}`;
+    const response = await fetch(url)
+    const data = await response.json();
+    return data?.current
+    
     // return transformWeatherData(data);
     
-    throw new Error('getCurrentWeather not implemented');
   } catch (error) {
     console.error('Error fetching current weather:', error);
     throw error;

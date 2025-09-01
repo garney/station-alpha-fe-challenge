@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import './App.css'
-import { getCityMeta } from './services/weatherApi'
+import { getCityMeta, getCurrentWeather } from './services/weatherApi'
 
 // Types for weather data
 export interface WeatherData {
@@ -72,9 +72,18 @@ function App() {
 
   useEffect(() => {
     let mounted = true;
-    getCityMeta('Sydney,AU')
-        .then(coordinates => { if (mounted) console.log('coordinates:', coordinates[0]); })
-        .catch(console.error);
+    const fetchData = async () => {
+        try {
+            const meta = await getCityMeta('Sydney,AU')
+            if (mounted) return;
+            const weather = await getCurrentWeather(meta[0].lat, meta[0].lon)
+            console.log('weather:', weather);
+        }
+        catch(error) {
+            console.log('error getting meta: ', error)
+        }
+    }
+    fetchData()
     return () => { mounted = false; };
   }, []);
   
