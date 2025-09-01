@@ -37,7 +37,7 @@ interface OpenWeather {
  * @param limit - Number of results returned
  * @returns Promise with object, of city meta, like Lat/Long positions etc.
  */
-export const getCityMeta = async (q: string, limit: number = 5): Promise<GeoPlace[]> => {
+export const getCityMeta = async (q: string, limit: number = 1): Promise<GeoPlace[]> => {
     const url = `${BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(q)}&limit=${limit}&appid=${API_KEY}`;
     try {
         const response = await fetch(url);

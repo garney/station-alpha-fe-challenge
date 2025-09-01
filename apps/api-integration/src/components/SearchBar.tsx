@@ -8,7 +8,7 @@ interface SearchBarProps {
   addToSearchHistory: (query: string) => void;
 }
 
-const SearchBar = ({ onSearch, searchHistory, addToSearchHistory }: SearchBarProps) => {
+export const SearchBar = ({ onSearch, searchHistory, addToSearchHistory }: SearchBarProps) => {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -123,5 +123,3 @@ const SearchBar = ({ onSearch, searchHistory, addToSearchHistory }: SearchBarPro
     </div>
   );
 };
-
-export default SearchBar; 
