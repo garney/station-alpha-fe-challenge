@@ -70,7 +70,12 @@ Verdict:
    - What accessibility features did you implement?
 
 3. **Technical Decisions**: What were your main technical considerations?
+-----------------------------------------------------
    - How did you optimize API calls and performance?
+1) made sure that the API call includes only what it needs, and exclude excess data
+2) 
+
+-----------------------------------------------------
    - How did you handle state management?
    - How did you ensure the application works well across different devices?
 
