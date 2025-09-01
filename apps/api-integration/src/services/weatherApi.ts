@@ -154,7 +154,7 @@ export const searchLocations = async (query: string): Promise<any> => {
     try {
         const queryCities = await getCityMeta(query, 5);
         const results = queryCities.data.map((location: GeoLocation) => ({
-            ...(location.id && { id: location.id }),
+            id: crypto.randomUUID(),
             name: `${location.name}${location.state ? `, ${location.state}` : ''}${location.country ? `, ${location.country}` : ''}`,
             lat: location.lat,
             lon: location.lon,

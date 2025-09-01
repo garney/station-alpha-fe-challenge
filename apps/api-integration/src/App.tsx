@@ -139,7 +139,6 @@ function App() {
                         <SearchBar
                             onSearch={(location) => {
                                 setCurrentWeatherData(location)
-                                console.log('Searching for:', location);
                             }}
                             searchHistory={searchHistory}
                             addToSearchHistory={(query) => {
