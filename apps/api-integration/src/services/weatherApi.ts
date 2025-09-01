@@ -3,6 +3,26 @@ import { WeatherData } from '../App';
 const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 const BASE_URL = import.meta.env.VITE_OPENWEATHER_BASE_URL;
 
+type GeoPlace = { name: string; lat: number; lon: number; country?: string; state?: string };
+
+/**
+ * Get meta data for a city
+ * @param string - City name with country (e.g. 'Sydney,AU')
+ * @param limit - Number of results returned
+ * @returns Promise with object, of city meta, like Lat/Long positions etc.
+ */
+export const getCityMeta = async (q: string, limit: number = 5): Promise<GeoPlace[]> => {
+    const url = `${BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(q)}&limit=${limit}&appid=${API_KEY}`;
+    try {
+        const response = await fetch(url);
+        const data = (await response.json()) as any[];
+        return data.map(p => ({ name: p.name, lat: p.lat, lon: p.lon, country: p.country, state: p.state }));
+    } catch (error) {
+        console.error('Error getting coordinates from city:', error);
+        throw error;
+    }
+}
+
 /**
  * Get current weather data for a location
  * @param location - City name, zip code, or coordinates

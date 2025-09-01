@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
+import { getCityMeta } from './services/weatherApi'
 
 // Types for weather data
 export interface WeatherData {
@@ -68,6 +69,14 @@ function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   // Search history
   const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    getCityMeta('Sydney,AU')
+        .then(coordinates => { if (mounted) console.log('coordinates:', coordinates[0]); })
+        .catch(console.error);
+    return () => { mounted = false; };
+  }, []);
   
   return (
     <div className="weather-app">
