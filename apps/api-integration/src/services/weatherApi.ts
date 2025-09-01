@@ -1,10 +1,7 @@
 import { WeatherData } from '../App';
 
-// TODO: Replace with your actual API key
-const API_KEY = 'YOUR_API_KEY';
-
-// Base URL for Weather API (WeatherAPI.com used as an example)
-const BASE_URL = 'https://api.weatherapi.com/v1';
+const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
+const BASE_URL = import.meta.env.VITE_OPENWEATHER_BASE_URL;
 
 /**
  * Get current weather data for a location
