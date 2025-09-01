@@ -1,3 +1,11 @@
+interface APIerror {
+    '400': string;
+    '401': string;
+    '404': string;
+    '429': string;
+    '5xx': string;
+}
+
 export const getLocation = (cityCountry: string) => {
     const [country, city] = cityCountry.split('/');
     return { city, country };
@@ -20,3 +28,20 @@ export const getWindDirection = (degrees: number): string => {
     const index = Math.round(degrees / 45) % 8;
     return directions[index];
 }
+
+export const getErrorMessage = (code: string): string => {
+    const errorMessages: APIerror = {
+        '400': 'Bad request, some fields are invalid',
+        '401': 'Unauthorized, add or refresh your API key',
+        '404': 'No data found for the location',
+        '429': 'Rate limited, too many requests, wait and retry later',
+        '5xx': 'Server error problem, try again shortly'
+    };
+    const numericCode = parseInt(code, 10);
+    if (!isNaN(numericCode) && numericCode >= 500 && numericCode <= 599) {
+        return errorMessages['5xx'];
+    }
+    const errorMessage = errorMessages[code as keyof APIerror] || `Unknown error (${code})`;
+    console.log('errorMessage: ', errorMessage)
+    return errorMessage
+};

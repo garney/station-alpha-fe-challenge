@@ -1,11 +1,24 @@
 import { WeatherData } from '../App';
-import { getLocation, celsiusToFahrenheit, getWindDirection } from './../lib/helpers'
+import { getLocation, celsiusToFahrenheit, getWindDirection, getErrorMessage } from './../lib/helpers'
 
 const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 const BASE_URL = import.meta.env.VITE_OPENWEATHER_BASE_URL;
 const IMAGE_URL = import.meta.env.VITE_OPENWEATHER_IMAGE_URL;
 
-type GeoPlace = { name: string; lat: number; lon: number; country?: string; state?: string };
+interface SuccessResponse {
+    success: true;
+    data: object;
+}
+
+interface ErrorResponse {
+    success: false;
+    error: {
+        code: string | number;
+        message: string;
+    };
+}
+
+interface GeoPlace { name: string; lat: number; lon: number; country?: string; state?: string };
 
 interface OpenWeather {
     lat: number;
@@ -37,15 +50,37 @@ interface OpenWeather {
  * @param limit - Number of results returned
  * @returns Promise with object, of city meta, like Lat/Long positions etc.
  */
-export const getCityMeta = async (q: string, limit: number = 5): Promise<GeoPlace[]> => {
+export const getCityMeta = async (q: string, limit: number = 5): Promise<SuccessResponse | ErrorResponse> => {
     const url = `${BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(q)}&limit=${limit}&appid=${API_KEY}`;
+    let response: any = {}
     try {
-        const response = await fetch(url);
+        response = await fetch(url);
+        if (!response.ok) throw new Error('some error')
         const data = await response.json();
-        return data.map(p => ({ name: p.name, lat: p.lat, lon: p.lon, country: p.country, state: p.state }));
+        const dataMap: GeoPlace = data.map(p => ({
+            name: p.name,
+            lat: p.lat,
+            lon: p.lon,
+            country: p.country,
+            state: p.state
+        }));
+        // standardise response
+        const success: SuccessResponse = {
+            success: true,
+            data: dataMap
+        };
+        return success
     } catch (error) {
-        console.error('Error getting city meta data:', error);
-        throw error;
+        const message = await response.json()
+        // standardise response
+        const fail: ErrorResponse = {
+            success: false,
+            error: {
+                code: message?.cod,
+                message: getErrorMessage(message?.cod) || error as string
+            }
+        }
+        return fail
     }
 }
 
@@ -118,7 +153,10 @@ export const getWeatherAlerts = async (location: string): Promise<WeatherData> =
 export const searchLocations = async (query: string): Promise<any[]> => {
     try {
         const queryCities = await getCityMeta(query, 5);
-        const results = queryCities.map((location, index) => ({
+
+        console.log('queryCities: ', queryCities)
+
+        const results = queryCities.data.map((location, index) => ({
             id: index,
             name: `${location.name}${location.state ? `, ${location.state}` : ''}${location.country ? `, ${location.country}` : ''}`,
             lat: location.lat,
@@ -126,6 +164,9 @@ export const searchLocations = async (query: string): Promise<any[]> => {
             country: location.country,
             state: location.state
         }));
+
+        console.error('results:', results);
+
         return results
     } catch (error) {
         console.error('Error searching locations:', error);

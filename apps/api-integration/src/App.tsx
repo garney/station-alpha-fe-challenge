@@ -76,6 +76,7 @@ function App() {
             setError(null);
         }
         catch (error) {
+            console.log("Can't find weather for your city")
             setError(error as string);
         }
     }
