@@ -28,7 +28,6 @@ export const SearchBar = ({ onSearch, searchHistory, addToSearchHistory }: Searc
                 setSuggestions([]);
             }
         };
-
         const debounceTimer = setTimeout(fetchSuggestions, 500);
         return () => clearTimeout(debounceTimer);
     }, [query]);
@@ -63,12 +62,31 @@ export const SearchBar = ({ onSearch, searchHistory, addToSearchHistory }: Searc
                     <input
                         type="text"
                         value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        onFocus={() => {
-                            setShowSuggestions(true);
-                            setShowHistory(searchHistory.length > 0);
+                        onChange={(e) => {
+                            const newQuery = e.target.value;
+                            setQuery(newQuery);
+                            if (newQuery.trim() === '') {
+                                setShowSuggestions(false);
+                                setShowHistory(searchHistory.length > 0);
+                            } else {
+                                setShowSuggestions(true);
+                                setShowHistory(false);
+                            }
                         }}
-                        placeholder="Search for a city or zip code..."
+                        onFocus={() => {
+                            if (query.trim() === '') {
+                                setShowSuggestions(false);
+                                setShowHistory(searchHistory.length > 0);
+                            } else {
+                                setShowSuggestions(true);
+                                setShowHistory(false);
+                            }
+                        }}
+                        onBlur={() => {
+                            setShowSuggestions(false);
+                            setShowHistory(false);
+                        }}
+                        placeholder="Search for a city..."
                         className="search-input"
                     />
                     <button type="submit" className="search-button">

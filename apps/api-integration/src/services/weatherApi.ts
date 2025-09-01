@@ -127,7 +127,6 @@ export const searchLocations = async (query: string): Promise<any[]> => {
             state: location.state
         }));
         return results
-        
     } catch (error) {
         console.error('Error searching locations:', error);
         throw error;
