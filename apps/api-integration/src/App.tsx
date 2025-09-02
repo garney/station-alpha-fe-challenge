@@ -5,6 +5,7 @@ import { CurrentWeather } from './components/CurrentWeather'
 import { Forecast } from './components/Forecast'
 import { SearchBar } from './components/SearchBar'
 import { WeatherMap } from './components/WeatherMap'
+import { WeatherAlerts } from './components/WeatherAlerts'
 
 export interface WeatherData {
     location: {
@@ -212,11 +213,9 @@ function App() {
                                         onLocationSelect={handleLocationSelect}
                                     />
                                 </div>
-
-                                {/* Alerts Placeholder */}
                                 <div className="weather-alerts">
                                     <h3>Weather Alerts Placeholder</h3>
-                                    <p>Implement weather alerts here</p>
+                                    <WeatherAlerts weatherData={weatherData}/>
                                 </div>
                             </div>
                         )}

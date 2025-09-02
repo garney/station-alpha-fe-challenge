@@ -4,7 +4,7 @@ interface WeatherAlertsProps {
   weatherData: WeatherData;
 }
 
-const WeatherAlerts = ({ weatherData }: WeatherAlertsProps) => {
+export const WeatherAlerts = ({ weatherData }: WeatherAlertsProps) => {
   // Check if alerts data exists
   if (!weatherData.alerts || !weatherData.alerts.alert || weatherData.alerts.alert.length === 0) {
     return (
@@ -76,5 +76,3 @@ const WeatherAlerts = ({ weatherData }: WeatherAlertsProps) => {
     </div>
   );
 };
-
-export default WeatherAlerts; 
