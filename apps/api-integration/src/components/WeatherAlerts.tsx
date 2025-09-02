@@ -67,8 +67,8 @@ export const WeatherAlerts = ({ weatherData }: WeatherAlertsProps) => {
                             <div className="alert-timing">
                                 <span><strong>Effective:</strong> {formatAlertDate(alert.effective)}</span>
                                 <span><strong>Expires:</strong> {formatAlertDate(alert.expires)}</span>
+                                <span><strong>Urgency:</strong> {alert.urgency}</span>
                             </div>
-                            <p className="alert-urgency"><strong>Urgency:</strong> {alert.urgency}</p>
                         </div>
                     </div>
                 ))}

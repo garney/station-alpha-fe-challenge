@@ -158,20 +158,30 @@ function App() {
 
                         {weatherData && (
                             <div className="weather-content">
-                                <div className="current-weather">
-                                    <CurrentWeather weatherData={weatherData} />
+
+                                <div className="top">
+                                    <div className="left">
+                                        <div className="current-weather">
+                                            <CurrentWeather weatherData={weatherData} />
+                                        </div>
+                                    </div>
+                                    <div className="right">
+                                        <div className="forecast">
+                                            <Forecast weatherData={weatherData} />
+                                        </div>
+                                        <div className="weather-alerts scroll">
+                                            <WeatherAlerts weatherData={weatherData}/>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="forecast">
-                                    <Forecast weatherData={weatherData} />
-                                </div>
-                                <div className="weather-map">
-                                    <WeatherMap
-                                        weatherData={weatherData}
-                                        onLocationSelect={handleLocationSelect}
-                                    />
-                                </div>
-                                <div className="weather-alerts">
-                                    <WeatherAlerts weatherData={weatherData}/>
+
+                                <div className="bottom">
+                                    <div className="weather-map">
+                                        <WeatherMap
+                                            weatherData={weatherData}
+                                            onLocationSelect={handleLocationSelect}
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         )}
