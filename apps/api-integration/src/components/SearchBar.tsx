@@ -49,6 +49,7 @@ export const SearchBar = ({ onSearch, onError, searchHistory, addToSearchHistory
         if (query.trim()) {
             onSearch(query);
             addToSearchHistory(query);
+            setQuery('')
             setShowSuggestions(false);
             setShowHistory(false);
         }
@@ -58,12 +59,15 @@ export const SearchBar = ({ onSearch, onError, searchHistory, addToSearchHistory
         setQuery(suggestion);
         onSearch(suggestion);
         addToSearchHistory(suggestion);
+        setQuery('')
         setShowSuggestions(false);
     };
 
     const handleHistoryClick = (historyItem: string) => {
         setQuery(historyItem);
         onSearch(historyItem);
+        addToSearchHistory(historyItem);
+        setQuery('')
         setShowHistory(false);
     };
 
