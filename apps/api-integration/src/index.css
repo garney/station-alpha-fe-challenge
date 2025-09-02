@@ -487,33 +487,6 @@ button:focus-visible {
     padding-bottom: 2rem;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .weather-content {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-    }
-
-    .forecast-cards {
-        overflow-x: auto;
-        flex-wrap: nowrap;
-    }
-
-    .map-controls {
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    .weather-details {
-        grid-template-columns: 1fr;
-    }
-
-    .alert-timing {
-        flex-direction: column;
-    }
-}
-
 .weather-content {
     display: flex;
     flex-direction: column;

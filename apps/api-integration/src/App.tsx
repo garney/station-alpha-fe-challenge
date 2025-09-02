@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 import { getCityMeta, getWeather } from './services/weatherApi'
 import { CurrentWeather } from './components/CurrentWeather'
@@ -66,6 +66,7 @@ function App() {
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
+    const [isMobileMode, setIsMobileMode] = useState<boolean>(false);
 
     const setCurrentWeatherData = async (location: string | { lat: number; lon: number }) => {
         try {
@@ -114,6 +115,18 @@ function App() {
         }
     };
 
+    useEffect(() => {
+        const targetClasses = ['laptop-small', 'tablet-mode', 'mobile-large', 'mobile-regular', 'mobile-small'];
+        const checkBodyClass = () => {
+            const hasClass = targetClasses.some(cls => document.body.classList.contains(cls));
+            setIsMobileMode(hasClass);
+        };
+        checkBodyClass();
+        window.addEventListener('resize', checkBodyClass);
+        return () => window.removeEventListener('resize', checkBodyClass);
+    }, []);
+
+
     return (
         <div className="weather-app">
             <header className="app-header">
@@ -144,7 +157,6 @@ function App() {
                         />
                     </div>
 
-                    {/* Weather Display Placeholders */}
                     <div className="weather-display">
                         {isLoading && <div className="loading">Loading weather data...</div>}
 
@@ -159,30 +171,52 @@ function App() {
                         {weatherData && (
                             <div className="weather-content">
 
-                                <div className="top">
-                                    <div className="left">
+                                {!isMobileMode ? (
+                                    <div>
+                                        <div className="top">
+                                            <div className="left">
+                                                <div className="current-weather">
+                                                    <CurrentWeather weatherData={weatherData} />
+                                                </div>
+                                            </div>
+                                            <div className="right">
+                                                <div className="forecast">
+                                                    <Forecast weatherData={weatherData} />
+                                                </div>
+                                                <div className="weather-alerts scroll">
+                                                    <WeatherAlerts weatherData={weatherData} />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="bottom">
+                                            <div className="weather-map">
+                                                <WeatherMap
+                                                    weatherData={weatherData}
+                                                    onLocationSelect={handleLocationSelect}
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) :
+                                    <div>
                                         <div className="current-weather">
                                             <CurrentWeather weatherData={weatherData} />
                                         </div>
-                                    </div>
-                                    <div className="right">
                                         <div className="forecast">
                                             <Forecast weatherData={weatherData} />
                                         </div>
                                         <div className="weather-alerts scroll">
-                                            <WeatherAlerts weatherData={weatherData}/>
+                                            <WeatherAlerts weatherData={weatherData} />
+                                        </div>
+                                        <div className="weather-map">
+                                            <WeatherMap
+                                                weatherData={weatherData}
+                                                onLocationSelect={handleLocationSelect}
+                                            />
                                         </div>
                                     </div>
-                                </div>
-
-                                <div className="bottom">
-                                    <div className="weather-map">
-                                        <WeatherMap
-                                            weatherData={weatherData}
-                                            onLocationSelect={handleLocationSelect}
-                                        />
-                                    </div>
-                                </div>
+                                }
                             </div>
                         )}
                     </div>
