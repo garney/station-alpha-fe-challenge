@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 import { getCityMeta, getWeather, getWeatherMapUrl } from './services/weatherApi'
+import type { WeatherLayer } from './services/weatherApi'
 import { CurrentWeather } from './components/CurrentWeather'
 import { Forecast } from './components/Forecast'
 import { SearchBar } from './components/SearchBar'
@@ -74,13 +75,12 @@ function App() {
             setWeatherData(weather.data)
             setIsLoading(false)
             setError(null);
-
-            const mapUrl = getWeatherMapUrl(meta.data[0].lat, meta.data[0].lon, 5, -10)
+            const mapUrl = getWeatherMapUrl(meta.data[0].lat, meta.data[0].lon, 2, 'precipitation_new' as WeatherLayer)
             console.log('mapUrl: ', mapUrl)
         }
-        catch (error) {
-            console.log("Can't find weather for your city")
-            setError(error as string);
+        catch (e: any) {
+            const error = "We can't find weather for your city, please try another city."
+            setError(error);
         }
     }
 

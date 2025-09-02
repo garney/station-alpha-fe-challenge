@@ -14,6 +14,8 @@ interface SuccessResponse<T> {
 
 interface GeoLocation { id?: number, name: string; lat: number; lon: number; country?: string; state?: string };
 
+export type WeatherLayer = 'clouds_new' | 'precipitation_new' | 'pressure_new' | 'wind_new' | 'temp_new';
+
 interface OpenWeather {
     lat: number;
     lon: number;
@@ -238,24 +240,12 @@ const transformWeatherData = (data: OpenWeather): WeatherData => {
  * @param lat - Latitude
  * @param lon - Longitude
  * @param zoom - Zoom level (1-18)
- * @param type - Map type (e.g., 'precipitation', 'temp', 'wind')
+ * @param layer - Layer type (e.g. 'precipitation_new', 'clouds_new', etc.)
  * @returns Map URL string
  */
-export const getWeatherMapUrl = (lat: number, lon: number, zoom: number = 10, type: number = 1): string => {
-
-    const weatherLayers = [
-        // as per: https://openweathermap.org/api/weathermaps
-        { name: 'Clouds', layer: 'clouds_new', area: 'worldwide' },
-        { name: 'Precipitation', layer: 'precipitation_new', area: 'worldwide' },
-        { name: 'Sea level pressure', layer: 'pressure_new', area: 'worldwide' },
-        { name: 'Wind speed', layer: 'wind_new', area: 'worldwide' },
-        { name: 'Temperature', layer: 'temp_new', area: 'worldwide' }
-    ]
-
-    const layer = weatherLayers[type].layer
+export const getWeatherMapUrl = (lat: number, lon: number, zoom: number = 3, layer: WeatherLayer): string => {
     const coords = getCoordsFromLatLon(lat, lon, zoom)
     const url = `${MAPS_URL}/map/${layer}/${zoom}/${coords.x}/${coords.y}?appid=${API_KEY}`
-
     return url
 };
 
