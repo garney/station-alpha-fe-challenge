@@ -75,3 +75,7 @@ export const getCoordsFromLatLon = (lat: number, lon: number, zoom: number) => {
     );
     return { x, y };
 }
+
+export const formatNumber = (num: number): number => {
+    return Number(num.toFixed(2));
+};

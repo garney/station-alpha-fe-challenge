@@ -1,4 +1,6 @@
 import { WeatherData } from '../App';
+import { formatNumber } from './../lib/helpers'
+
 
 interface ForecastProps {
   weatherData: WeatherData;
@@ -41,7 +43,7 @@ export const Forecast = ({ weatherData }: ForecastProps) => {
             <p className="forecast-condition">{day.day.condition.text}</p>
             <p className="rain-chance">
               <span className="rain-icon">💧</span> 
-              {day.day.daily_chance_of_rain}%
+              {formatNumber(day.day.daily_chance_of_rain)}%
             </p>
           </div>
         ))}
