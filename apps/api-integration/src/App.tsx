@@ -124,51 +124,8 @@ function App() {
             </header>
 
             <main className="app-content">
-                <section className="instructions">
-                    <h2>API Integration Challenge</h2>
-                    <p>
-                        Welcome to the Weather Dashboard API Integration Challenge! Your task is to implement
-                        a weather application that integrates with a public weather API.
-                    </p>
-                    <div className="task-list">
-                        <h3>Your Tasks:</h3>
-                        <ol>
-                            <li>
-                                <strong>Current Weather Display</strong>
-                                <p>Implement a search function and display current weather conditions for the searched location.</p>
-                            </li>
-                            <li>
-                                <strong>Search Functionality</strong>
-                                <p>Add autocomplete/suggestions for city search and remember recent searches.</p>
-                            </li>
-                            <li>
-                                <strong>Extended Forecast</strong>
-                                <p>Show a 5-day forecast with temperature and conditions.</p>
-                            </li>
-                            <li>
-                                <strong>Weather Map</strong>
-                                <p>Implement a visual map showing weather patterns and allow users to select locations from the map.</p>
-                            </li>
-                            <li>
-                                <strong>Weather Alerts</strong>
-                                <p>Display any weather alerts or warnings for the selected location.</p>
-                            </li>
-                        </ol>
-                    </div>
-                    <div className="api-info">
-                        <h3>Recommended APIs:</h3>
-                        <ul>
-                            <li><a href="https://www.weatherapi.com/" target="_blank" rel="noopener noreferrer">WeatherAPI.com</a></li>
-                            <li><a href="https://openweathermap.org/api" target="_blank" rel="noopener noreferrer">OpenWeatherMap</a></li>
-                            <li><a href="https://www.visualcrossing.com/weather-api" target="_blank" rel="noopener noreferrer">Visual Crossing Weather</a></li>
-                        </ul>
-                    </div>
-                </section>
 
                 <section className="implementation-area">
-                    <h2>Your Implementation</h2>
-
-                    {/* Search Component Placeholder */}
                     <div className="search-container">
                         <SearchBar
                             onSearch={(location) => {
