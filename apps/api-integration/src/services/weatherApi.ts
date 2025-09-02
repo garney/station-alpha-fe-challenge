@@ -118,27 +118,6 @@ export const getWeather = async (lat: number, lon: number): Promise<SuccessRespo
 };
 
 /**
- * Get weather alerts for a location
- * @param location - City name, zip code, or coordinates
- * @returns Promise with weather alerts data
- */
-export const getWeatherAlerts = async (location: string): Promise<WeatherData> => {
-    try {
-        // TODO: Implement API call to get weather alerts
-        // Example:
-        // const response = await fetch(`${BASE_URL}/forecast.json?key=${API_KEY}&q=${location}&alerts=yes`);
-        // if (!response.ok) throw new Error('Weather alerts not found');
-        // const data = await response.json();
-        // return transformWeatherData(data);
-
-        throw new Error('getWeatherAlerts not implemented');
-    } catch (error) {
-        console.error('Error fetching weather alerts:', error);
-        throw error;
-    }
-};
-
-/**
  * Search for locations (autocomplete)
  * @param query - Partial location name
  * @returns Promise with location suggestions
