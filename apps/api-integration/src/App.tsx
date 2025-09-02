@@ -214,7 +214,6 @@ function App() {
                                     />
                                 </div>
                                 <div className="weather-alerts">
-                                    <h3>Weather Alerts Placeholder</h3>
                                     <WeatherAlerts weatherData={weatherData}/>
                                 </div>
                             </div>
