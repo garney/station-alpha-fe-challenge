@@ -92,7 +92,7 @@ export const getWeather = async (lat: number, lon: number): Promise<SuccessRespo
         const data = await response.json();
         // limit forecast to 5 days
         if (Array.isArray(data.daily)) {
-            data.daily = data.daily.slice(0, 5);
+            data.daily = data.daily.slice(1,6);
         }
         // standardise response
         const success: SuccessResponse = {
