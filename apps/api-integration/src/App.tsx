@@ -66,21 +66,52 @@ function App() {
     const [error, setError] = useState<string | null>(null);
     const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
 
-    const setCurrentWeatherData = async (location: string) => {
+    const setCurrentWeatherData = async (location: string | { lat: number; lon: number }) => {
         try {
-            setIsLoading(true)
+            setIsLoading(true);
             setError(null);
-            const meta = await getCityMeta(location)
-            const weather = await getWeather(meta.data[0].lat, meta.data[0].lon)
-            setWeatherData(weather.data)
-            setIsLoading(false)
+            if (typeof location === 'string') {
+                const meta = await getCityMeta(location);
+                const weather = await getWeather(meta.data[0].lat, meta.data[0].lon);
+                setWeatherData(weather.data);
+                setSearchHistory(prev => [
+                    { query: location, timestamp: Date.now() },
+                    ...prev.filter(item => item.query !== location).slice(0, 9)
+                ]);
+            } else {
+                const weather = await getWeather(location.lat, location.lon);
+                setWeatherData(weather.data);
+
+                const locationName = `${location.lat.toFixed(2)}, ${location.lon.toFixed(2)}`;
+                setSearchHistory(prev => [
+                    { query: locationName, timestamp: Date.now() },
+                    ...prev.filter(item => item.query !== locationName).slice(0, 9)
+                ]);
+            }
+            setIsLoading(false);
+        } catch (e: any) {
+            setError("We can't find weather for your selection, please try another location.");
+            setIsLoading(false);
+        }
+    };
+
+    const handleLocationSelect = async (lat: number, lon: number) => {
+        try {
+            setIsLoading(true);
             setError(null);
+            const weather = await getWeather(lat, lon);
+            setWeatherData(weather.data);
+            const locationName = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+            setSearchHistory(prev => [
+                { query: locationName, timestamp: Date.now() },
+                ...prev.filter(item => item.query !== locationName).slice(0, 9)
+            ]);
+            setIsLoading(false);
+        } catch (e: any) {
+            setError("We can't find weather for the selected location, please try another spot.");
+            setIsLoading(false);
         }
-        catch (e: any) {
-            const error = "We can't find weather for your city, please try another city."
-            setError(error);
-        }
-    }
+    };
 
     return (
         <div className="weather-app">
@@ -172,17 +203,13 @@ function App() {
                                 <div className="current-weather">
                                     <CurrentWeather weatherData={weatherData} />
                                 </div>
-
-                                {/* Forecast Placeholder */}
                                 <div className="forecast">
                                     <Forecast weatherData={weatherData} />
                                 </div>
-
-                                {/* Weather Map Placeholder */}
                                 <div className="weather-map">
-                                    <WeatherMap 
+                                    <WeatherMap
                                         weatherData={weatherData}
-                                        onLocationSelect={()=> null}
+                                        onLocationSelect={handleLocationSelect}
                                     />
                                 </div>
 

@@ -22,34 +22,21 @@ interface LeafletMapProps {
 
 const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 
-export const LeafletMap: React.FC<LeafletMapProps> = ({
-    lat,
-    lon,
-    zoom,
-    mapType,
-    onLocationSelect
-}) => {
+export const LeafletMap: React.FC<LeafletMapProps> = ({ lat, lon, zoom, mapType, onLocationSelect }) => {
     const mapRef = useRef<L.Map | null>(null);
     const mapContainerRef = useRef<HTMLDivElement>(null);
     const weatherLayerRef = useRef<L.TileLayer | null>(null);
 
     useEffect(() => {
         if (!mapContainerRef.current) return;
-
-        // Initialize map
         mapRef.current = L.map(mapContainerRef.current).setView([lat, lon], zoom);
-
-        // Add OpenStreetMap base layer
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap contributors',
             maxZoom: 19,
         }).addTo(mapRef.current);
-
-        // Add click handler for location selection
         mapRef.current.on('click', (e: L.LeafletMouseEvent) => {
             onLocationSelect(e.latlng.lat, e.latlng.lng);
         });
-
         return () => {
             if (mapRef.current) {
                 mapRef.current.remove();
@@ -60,13 +47,9 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
 
     useEffect(() => {
         if (!mapRef.current) return;
-
-        // Remove existing weather layer
         if (weatherLayerRef.current) {
             mapRef.current.removeLayer(weatherLayerRef.current);
         }
-
-        // Add new weather layer
         weatherLayerRef.current = L.tileLayer(
             `https://tile.openweathermap.org/map/${mapType}/{z}/{x}/{y}.png?appid=${API_KEY}`,
             {
