@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { WeatherData } from '../App';
 import { getWeatherMapUrl } from '../services/weatherApi';
+import type { WeatherLayer } from '../services/weatherApi'
 
 interface WeatherMapProps {
   weatherData: WeatherData;
   onLocationSelect: (lat: number, lon: number) => void;
 }
 
-const WeatherMap = ({ weatherData, onLocationSelect }: WeatherMapProps) => {
-  const [mapType, setMapType] = useState<string>('precipitation');
+export const WeatherMap = ({ weatherData, onLocationSelect }: WeatherMapProps) => {
+  const [mapType, setMapType] = useState<WeatherLayer>('precipitation_new');
   const [zoom, setZoom] = useState<number>(10);
   
   // Get coordinates from weatherData
@@ -17,6 +18,8 @@ const WeatherMap = ({ weatherData, onLocationSelect }: WeatherMapProps) => {
   
   // Generate map URL
   const mapUrl = getWeatherMapUrl(lat, lon, zoom, mapType);
+
+  console.log('mapUrl: ', mapUrl)
   
   const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
     // This is a placeholder for map click handling
@@ -37,20 +40,20 @@ const WeatherMap = ({ weatherData, onLocationSelect }: WeatherMapProps) => {
       <div className="map-controls">
         <div className="map-type-selector">
           <button 
-            className={mapType === 'precipitation' ? 'active' : ''} 
-            onClick={() => setMapType('precipitation')}
+            className={mapType === 'precipitation_new' ? 'active' : ''} 
+            onClick={() => setMapType('precipitation_new')}
           >
             Precipitation
           </button>
           <button 
-            className={mapType === 'temp' ? 'active' : ''} 
-            onClick={() => setMapType('temp')}
+            className={mapType === 'temp_new' ? 'active' : ''} 
+            onClick={() => setMapType('temp_new')}
           >
             Temperature
           </button>
           <button 
-            className={mapType === 'wind' ? 'active' : ''} 
-            onClick={() => setMapType('wind')}
+            className={mapType === 'wind_new' ? 'active' : ''} 
+            onClick={() => setMapType('wind_new')}
           >
             Wind
           </button>
@@ -82,5 +85,3 @@ const WeatherMap = ({ weatherData, onLocationSelect }: WeatherMapProps) => {
     </div>
   );
 };
-
-export default WeatherMap; 

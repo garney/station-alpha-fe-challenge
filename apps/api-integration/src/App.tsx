@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import './App.css'
-import { getCityMeta, getWeather, getWeatherMapUrl } from './services/weatherApi'
-import type { WeatherLayer } from './services/weatherApi'
+import { getCityMeta, getWeather } from './services/weatherApi'
 import { CurrentWeather } from './components/CurrentWeather'
 import { Forecast } from './components/Forecast'
 import { SearchBar } from './components/SearchBar'
+import { WeatherMap } from './components/WeatherMap'
 
 export interface WeatherData {
     location: {
@@ -75,8 +75,6 @@ function App() {
             setWeatherData(weather.data)
             setIsLoading(false)
             setError(null);
-            const mapUrl = getWeatherMapUrl(meta.data[0].lat, meta.data[0].lon, 2, 'precipitation_new' as WeatherLayer)
-            console.log('mapUrl: ', mapUrl)
         }
         catch (e: any) {
             const error = "We can't find weather for your city, please try another city."
@@ -182,8 +180,10 @@ function App() {
 
                                 {/* Weather Map Placeholder */}
                                 <div className="weather-map">
-                                    <h3>Weather Map Placeholder</h3>
-                                    <p>Implement the weather map here</p>
+                                    <WeatherMap 
+                                        weatherData={weatherData}
+                                        onLocationSelect={()=> null}
+                                    />
                                 </div>
 
                                 {/* Alerts Placeholder */}

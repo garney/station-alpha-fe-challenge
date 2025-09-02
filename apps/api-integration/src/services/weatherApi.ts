@@ -242,10 +242,11 @@ const transformWeatherData = (data: OpenWeather): WeatherData => {
  * @param zoom - Zoom level (1-18)
  * @param layer - Layer type (e.g. 'precipitation_new', 'clouds_new', etc.)
  * @returns Map URL string
+ * @docs https://openweathermap.org/api/weathermaps
  */
 export const getWeatherMapUrl = (lat: number, lon: number, zoom: number = 3, layer: WeatherLayer): string => {
     const coords = getCoordsFromLatLon(lat, lon, zoom)
-    const url = `${MAPS_URL}/map/${layer}/${zoom}/${coords.x}/${coords.y}?appid=${API_KEY}`
+    const url = `${MAPS_URL}/map/${layer}/${zoom}/${coords.x}/${coords.y}.png?appid=${API_KEY}`
     return url
 };
 
