@@ -38,7 +38,7 @@ export const getWindDirection = (degrees: number): string => {
 }
 
 export const cleanText = (name: string): string => {
-  return name.replace(/_/g, " ");
+    return name.replace(/_/g, " ");
 };
 
 export const getErrorMessage = (code: string): string => {
@@ -65,3 +65,13 @@ export const getErrorMessage = (code: string): string => {
     console.log(error)
     return error
 };
+
+export const getCoordsFromLatLon = (lat: number, lon: number, zoom: number) => {
+    const latRadius = (lat * Math.PI) / 180;
+    const n = Math.pow(2, zoom);
+    const x = Math.floor(((lon + 180) / 360) * n);
+    const y = Math.floor(
+        (1 - Math.log(Math.tan(latRadius) + 1 / Math.cos(latRadius)) / Math.PI) / 2 * n
+    );
+    return { x, y };
+}

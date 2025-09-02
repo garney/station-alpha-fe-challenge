@@ -1,10 +1,11 @@
 import { WeatherData } from '../App';
 import type { ErrorResponse } from '../lib/helpers';
-import { getLocation, celsiusToFahrenheit, getWindDirection, getErrorMessage } from './../lib/helpers'
+import { getLocation, celsiusToFahrenheit, getWindDirection, getErrorMessage, getCoordsFromLatLon } from './../lib/helpers'
 
 const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 const BASE_URL = import.meta.env.VITE_OPENWEATHER_BASE_URL;
 const IMAGE_URL = import.meta.env.VITE_OPENWEATHER_IMAGE_URL;
+const MAPS_URL = import.meta.env.VITE_OPENWEATHER_MAPS_URL;
 
 interface SuccessResponse<T> {
     success: true;
@@ -92,7 +93,7 @@ export const getWeather = async (lat: number, lon: number): Promise<SuccessRespo
         const data = await response.json();
         // limit forecast to 5 days
         if (Array.isArray(data.daily)) {
-            data.daily = data.daily.slice(1,6);
+            data.daily = data.daily.slice(1, 6);
         }
         // standardise response
         const success: SuccessResponse = {
@@ -240,15 +241,22 @@ const transformWeatherData = (data: OpenWeather): WeatherData => {
  * @param type - Map type (e.g., 'precipitation', 'temp', 'wind')
  * @returns Map URL string
  */
-export const getWeatherMapUrl = (lat: number, lon: number, zoom: number = 10, type: string = 'precipitation'): string => {
-    // TODO: Implement weather map URL generation
-    // This will depend on the specific mapping service you choose
+export const getWeatherMapUrl = (lat: number, lon: number, zoom: number = 10, type: number = 1): string => {
 
-    // Example placeholder implementation using OpenWeatherMap (you'll need a separate API key):
-    // return `https://tile.openweathermap.org/map/${type}/${zoom}/${lat}/${lon}.png?appid=${API_KEY}`;
+    const weatherLayers = [
+        // as per: https://openweathermap.org/api/weathermaps
+        { name: 'Clouds', layer: 'clouds_new', area: 'worldwide' },
+        { name: 'Precipitation', layer: 'precipitation_new', area: 'worldwide' },
+        { name: 'Sea level pressure', layer: 'pressure_new', area: 'worldwide' },
+        { name: 'Wind speed', layer: 'wind_new', area: 'worldwide' },
+        { name: 'Temperature', layer: 'temp_new', area: 'worldwide' }
+    ]
 
-    // For now, return a placeholder:
-    return `https://placekitten.com/500/300?lat=${lat}&lon=${lon}&zoom=${zoom}&type=${type}`;
+    const layer = weatherLayers[type].layer
+    const coords = getCoordsFromLatLon(lat, lon, zoom)
+    const url = `${MAPS_URL}/map/${layer}/${zoom}/${coords.x}/${coords.y}?appid=${API_KEY}`
+
+    return url
 };
 
 /**
