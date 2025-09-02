@@ -44,9 +44,9 @@ interface OpenWeather {
  * Get meta data for a city
  * @param string - City name with country (e.g. 'Sydney,AU')
  * @param limit - Number of results returned
- * @returns Promise with object, of city meta, like Lat/Long positions etc.
+ * @returns SuccessResponse promise (with city data) or ErrorResponse promise
  */
-export const getCityMeta = async (q: string, limit: number = 5): Promise<SuccessResponse | ErrorResponse> => {
+export const getCityMeta = async (q: string, limit: number = 5): Promise<SuccessResponse<T> | ErrorResponse> => {
     const url = `${BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(q)}&limit=${limit}&appid=${API_KEY}`;
     let response: any = {}
     try {
@@ -84,9 +84,9 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
  * Get current weather data for a location
  * @param lat - Latitude of location
  * @param long - Longitude of location
- * @returns Promise with weather data
+ * @returns SuccessResponse promise (with weather data) or ErrorResponse promise
  */
-export const getWeather = async (lat: number, lon: number): Promise<SuccessResponse | ErrorResponse> => {
+export const getWeather = async (lat: number, lon: number): Promise<SuccessResponse<T> | ErrorResponse> => {
     let response: any = {}
     try {
         const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
@@ -120,9 +120,9 @@ export const getWeather = async (lat: number, lon: number): Promise<SuccessRespo
 /**
  * Search for locations (autocomplete)
  * @param query - Partial location name
- * @returns Promise with location suggestions
+ * @returns SuccessResponse promise (with location data) or ErrorResponse promise
  */
-export const searchLocations = async (query: string): Promise<SuccessResponse | ErrorResponse> => {
+export const searchLocations = async (query: string): Promise<SuccessResponse<T> | ErrorResponse> => {
     let response: any = {}
     try {
         const queryCities = await getCityMeta(query, 5);
@@ -220,13 +220,36 @@ const transformWeatherData = (data: OpenWeather): WeatherData => {
  * @param lon - Longitude
  * @param zoom - Zoom level (1-18)
  * @param layer - Layer type (e.g. 'precipitation_new', 'clouds_new', etc.)
- * @returns Map URL string
+ * @returns SuccessResponse promise (with map url) or ErrorResponse promise
  * @docs https://openweathermap.org/api/weathermaps
  */
-export const getWeatherMapUrl = (lat: number, lon: number, zoom: number = 3, layer: WeatherLayer): string => {
+export const getWeatherMapUrl = async (lat: number, lon: number, zoom: number = 3, layer: WeatherLayer): Promise<SuccessResponse<T> | ErrorResponse> => {
+    let response: any = {}
     const coords = getCoordsFromLatLon(lat, lon, zoom)
     const url = `${MAPS_URL}/map/${layer}/${zoom}/${coords.x}/${coords.y}.png?appid=${API_KEY}`
-    return url
+    try {
+        response =  await fetch(url)
+        if (!response.ok) throw new Error()
+        const data = url
+        // standardise response
+        const success: SuccessResponse = {
+            success: true,
+            data: data
+        };
+        return success
+    }
+    catch(error) {
+        const message = await response.json()
+        // standardise response
+        const fail: ErrorResponse = {
+            success: false,
+            error: {
+                code: message?.cod,
+                message: getErrorMessage(message?.cod) || error as string
+            }
+        }
+        return fail
+    }
 };
 
 /**
