@@ -159,7 +159,6 @@ describe('getWeather', () => {
     it('returns correct error response shape', async () => { // note: specific errors are tested in helpers.test.ts
         mockFetchOnce({ cod: 499 }, false);
         const res: any = await api.getWeather(-33.8688, 151.2093, 'Sydney');
-        console.log('res: ', res)
         expect(res).toEqual({
             success: false,
             error: {

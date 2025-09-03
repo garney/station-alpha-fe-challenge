@@ -72,8 +72,7 @@ function App() {
             setError(null);
             let lat: number, lon: number, label: string, name: string;
             if (typeof location === 'string') {
-                const meta =
-                    getCachedWeatherData(metaKey(location)) ?? (await getCityMeta(location));
+                const meta = getCachedWeatherData(metaKey(location)) ?? (await getCityMeta(location));
                 if (!meta?.success || !meta.data?.[0]) throw new Error('No results');
                 cacheWeatherData(metaKey(location), meta, WEATHER_TTL_MIN);
                 ({ lat, lon, name } = meta.data[0]);
