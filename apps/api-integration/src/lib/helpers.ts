@@ -39,7 +39,7 @@ export const cleanText = (name: string): string => {
     return name.replace(/_/g, " ");
 };
 
-export const getErrorMessage = (code: string): string => {
+export const getErrorMessage = (code: number): string => {
     const errorMessages: APIerror = {
         '400': 'Bad request, some fields are invalid',
         '401': 'Unauthorized, add or refresh your API key',
@@ -47,15 +47,14 @@ export const getErrorMessage = (code: string): string => {
         '429': 'Rate limited, too many requests, wait and retry later',
         '5xx': 'Server error problem, try again shortly'
     };
-    const numericCode = Number(code);
     // handle 400 errors (mapped or fallback)
-    if (!Number.isNaN(numericCode) && numericCode >= 400 && numericCode <= 499) {
-        const msg = errorMessages[code as keyof APIerror];
+    if (code >= 400 && code <= 499) {
+        const msg = errorMessages[code.toString() as keyof APIerror];
         console.log(msg)
         return msg ?? 'Unknown error';
     }
     // handle 500 errors
-    if (!Number.isNaN(numericCode) && numericCode >= 500 && numericCode <= 599) {
+    if (code >= 500 && code <= 599) {
         console.log(errorMessages['5xx'])
         return errorMessages['5xx'];
     }

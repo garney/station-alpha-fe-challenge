@@ -129,11 +129,12 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
         // fail
         else {
             const message = await response.json();
+            const code = Number(message?.cod)
             const fail: ErrorResponse = {
                 success: false,
                 error: {
-                    code: message?.cod,
-                    message: getErrorMessage(message?.cod)
+                    code: code,
+                    message: getErrorMessage(code)
                 }
             }
             return fail
@@ -173,11 +174,12 @@ export const getCityNameFromCoords = async (lat: number, lon: number): Promise<S
         // fail
         else {
             const message = await response.json();
+            const code = Number(message?.cod)
             const fail: ErrorResponse = {
                 success: false,
                 error: {
-                    code: message?.cod,
-                    message: getErrorMessage(message?.cod)
+                    code: code,
+                    message: getErrorMessage(code)
                 }
             }
             return fail
@@ -227,11 +229,12 @@ export const getWeather = async (lat: number, lon: number, cityName?: string): P
         // fail
         else {
             const message = await response.json();
+            const code = Number(message?.cod)
             const fail: ErrorResponse = {
                 success: false,
                 error: {
-                    code: message?.cod,
-                    message: getErrorMessage(message?.cod)
+                    code: code,
+                    message: getErrorMessage(code)
                 }
             }
             return fail
@@ -275,12 +278,13 @@ export const searchLocations = async (query: string): Promise<SuccessResponse<Ge
         }
         // fail
         else {
-            const message = response.error
+            const message = await response.json();
+            const code = Number(message?.cod)
             const fail: ErrorResponse = {
                 success: false,
                 error: {
-                    code: message?.code,
-                    message: getErrorMessage(String(message.code))
+                    code: code,
+                    message: getErrorMessage(code)
                 }
             }
             return fail
@@ -381,11 +385,12 @@ export const getWeatherMapUrl = async (lat: number, lon: number, zoom: number = 
         // fail
         else {
             const message = await response.json();
+            const code = Number(message?.cod)
             const fail: ErrorResponse = {
                 success: false,
                 error: {
-                    code: message?.cod,
-                    message: getErrorMessage(message?.cod)
+                    code: code,
+                    message: getErrorMessage(code)
                 }
             }
             return fail
