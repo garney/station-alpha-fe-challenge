@@ -20,13 +20,11 @@ export const getLocation = (cityCountry: string) => {
 };
 
 export const celsiusToFahrenheit = (celsius: number) => {
-    const c = parseFloat(celsius);
-    return Number((c * 9 / 5) + 32);
+    return Number((celsius * 9) / 5 + 32);
 };
 
 export const fahrenheitToCelsius = (fahrenheit: number): number => {
-    const f = parseFloat(fahrenheit);
-    return Number((f - 32) * 5 / 9);
+    return Number(((fahrenheit - 32) * 5) / 9);
 };
 
 export const getWindDirection = (degrees: number): string => {
@@ -62,20 +60,19 @@ export const getErrorMessage = (code: string): string => {
         return errorMessages['5xx'];
     }
     // everything else
-const error = 'Unknown error'
+    const error = 'Unknown error'
     console.log(error)
     return error
 };
 
 export const getCoordsFromLatLon = (lat: number, lon: number, zoom: number) => {
-    const latRadius = (lat * Math.PI) / 180;
-    const n = Math.pow(2, zoom);
-    const x = Math.floor(((lon + 180) / 360) * n);
-    const y = Math.floor(
-        (1 - Math.log(Math.tan(latRadius) + 1 / Math.cos(latRadius)) / Math.PI) / 2 * n
-    );
-    return { x, y };
-}
+    const n = 1 << zoom, max = 85.05112878 - 1e-7;
+    const φ = (Math.max(-max, Math.min(max, lat)) * Math.PI) / 180;
+    const λ = ((lon + 180) % 360 + 360) % 360;
+    const x = Math.floor((λ / 360) * n);
+    const y = Math.floor(((1 - Math.log(Math.tan(φ) + 1 / Math.cos(φ)) / Math.PI) / 2) * n);
+    return { x: Math.min(n - 1, Math.max(0, x)), y: Math.min(n - 1, Math.max(0, y)) };
+};
 
 export const formatNumber = (num: number): number => {
     return Number(num.toFixed(2));
