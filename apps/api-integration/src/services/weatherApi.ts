@@ -7,13 +7,13 @@ const BASE_URL = viteEnv.VITE_OPENWEATHER_BASE_URL ?? '';
 const IMAGE_URL = viteEnv.VITE_OPENWEATHER_IMAGE_URL ?? '';
 const MAPS_URL = viteEnv.VITE_OPENWEATHER_MAPS_URL ?? '';
 
-interface SuccessResponse<T> {
+export interface SuccessResponse<T> {
     success: true;
     data: T;
 }
 
-type GeoLocation = {
-    id?: string;
+export type GeoLocation = {
+    id: string;
     name: string;
     lat: number;
     lon: number;
@@ -114,6 +114,7 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
         if (response.ok) {
             const data: GeoLocation[] = await response.json();
             const dataMap: GeoLocation[] = data.map((p) => ({
+                id: p.id,
                 name: p.name,
                 lat: p.lat,
                 lon: p.lon,
@@ -278,8 +279,8 @@ export const searchLocations = async (query: string): Promise<SuccessResponse<Ge
         }
         // fail
         else {
-            const message = await response.json();
-            const code = Number(message?.cod)
+            const message = await response.error;
+            const code = Number(message?.code)
             const fail: ErrorResponse = {
                 success: false,
                 error: {
@@ -414,7 +415,7 @@ export const getWeatherMapUrl = async (lat: number, lon: number, zoom: number = 
  * @param data - Data to cache
  * @param expirationMinutes - Cache expiration in minutes
  */
-export const cacheWeatherData = (key: string, data: WeatherData, expirationMinutes: number = 30): void => {
+export const cacheWeatherData = <T>(key: string, data: T, expirationMinutes: number): void => {
     const now = new Date();
     const item = {
         data,
@@ -428,7 +429,7 @@ export const cacheWeatherData = (key: string, data: WeatherData, expirationMinut
  * @param key - Cache key
  * @returns Cached data or null if expired/not found
  */
-export const getCachedWeatherData = (key: string): WeatherData | null => {
+export const getCachedWeatherData = <T>(key: string): T | null => {
     const itemStr = localStorage.getItem(key);
     if (!itemStr) return null;
     const item = JSON.parse(itemStr);

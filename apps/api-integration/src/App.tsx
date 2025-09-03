@@ -7,6 +7,8 @@ import { SearchBar } from './components/SearchBar';
 import { WeatherMap } from './components/WeatherMap';
 import { WeatherAlerts } from './components/WeatherAlerts';
 import { cacheWeatherData, getCachedWeatherData } from './services/weatherApi';
+import type { SuccessResponse, GeoLocation } from './services/weatherApi';
+import type { ErrorResponse } from './lib/helpers'
 
 export interface WeatherData {
     location: {
@@ -72,7 +74,7 @@ function App() {
             setError(null);
             let lat: number, lon: number, label: string, name: string;
             if (typeof location === 'string') {
-                const meta = getCachedWeatherData(metaKey(location)) ?? (await getCityMeta(location));
+                const meta = getCachedWeatherData(metaKey(location)) as SuccessResponse<GeoLocation[]> | ErrorResponse | null ?? (await getCityMeta(location));
                 if (!meta?.success || !meta.data?.[0]) throw new Error('No results');
                 cacheWeatherData(metaKey(location), meta, WEATHER_TTL_MIN);
                 ({ lat, lon, name } = meta.data[0]);
@@ -82,7 +84,7 @@ function App() {
                 label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
             }
             const key = weatherKey(lat, lon);
-            const cached = getCachedWeatherData(key);
+            const cached = getCachedWeatherData<WeatherData>(key);
             if (cached) {
                 setWeatherData(cached);
                 setIsLoading(false);
@@ -113,7 +115,7 @@ function App() {
             setIsLoading(true);
             setError(null);
             const key = weatherKey(lat, lon);
-            const cached = getCachedWeatherData(key);
+            const cached = getCachedWeatherData<WeatherData>(key);
             if (cached) {
                 setWeatherData(cached);
                 setIsLoading(false);
@@ -151,7 +153,7 @@ function App() {
     useEffect(() => {
         const lastKey = localStorage.getItem('lastWeatherKey');
         if (lastKey) {
-            const cached = getCachedWeatherData(lastKey);
+            const cached = getCachedWeatherData<WeatherData>(lastKey);
             if (cached) setWeatherData(cached);
         }
     }, []);
