@@ -11,7 +11,7 @@ interface SearchBarProps {
 
 export const SearchBar = ({ onSearch, onError, searchHistory, addToSearchHistory }: SearchBarProps) => {
     const [query, setQuery] = useState('');
-    const [suggestions, setSuggestions] = useState<any[]>([]);
+    const [suggestions, setSuggestions] = useState<{ id: string; name: string }[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [showHistory, setShowHistory] = useState(false);
 
@@ -24,22 +24,22 @@ export const SearchBar = ({ onSearch, onError, searchHistory, addToSearchHistory
             try {
                 const results = await searchLocations(query);
                 if (!results.success) {
-                    onError?.({
-                        code: results.error.code,
-                        message: results.error.message
-                    });
+                    onError?.({ code: results.error.code, message: results.error.message });
                     setSuggestions([]);
                     return;
                 }
-                setSuggestions(results.data.filter(item => item.name.toLowerCase().includes(query.toLowerCase())));
-            } catch (error: any) {
+                setSuggestions(
+                    results.data.filter((item: { id: string; name: string }) =>
+                        item.name.toLowerCase().includes(query.toLowerCase())
+                    )
+                );
+            } catch (error: unknown) {
+                const err = error as { code?: string | number; message?: string };
                 setSuggestions([]);
-                onError?.({
-                    code: error?.code,
-                    message: error?.message ?? 'Failed to fetch suggestions'
-                });
+                onError?.({ code: err.code, message: err.message ?? 'Failed to fetch suggestions' });
             }
         };
+
         const debounceTimer = setTimeout(fetchSuggestions, 500);
         return () => clearTimeout(debounceTimer);
     }, [query, onError]);

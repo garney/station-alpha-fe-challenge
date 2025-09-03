@@ -89,6 +89,7 @@ function App() {
                 setIsLoading(false);
             }
             const fresh = await getWeather(lat, lon);
+            if (!fresh.success) throw new Error();
             setWeatherData(fresh.data);
             Object.keys(localStorage).forEach(k => {
                 if (k.startsWith("weather:") || k.startsWith("meta:")) {
@@ -119,6 +120,7 @@ function App() {
                 setIsLoading(false);
             }
             const weather = await getWeather(lat, lon);
+            if (!weather.success) throw new Error();
             setWeatherData(weather.data);
             cacheWeatherData(key, weather.data, WEATHER_TTL_MIN);
             localStorage.setItem('lastWeatherKey', key);
@@ -164,7 +166,7 @@ function App() {
         const refresh = async () => {
             try {
                 const res = await getWeather(lat, lon);
-                if (!aborted) {
+                if (!aborted && res.success) {
                     setWeatherData(res.data);
                     cacheWeatherData(key, res.data, WEATHER_TTL_MIN);
                     localStorage.setItem('lastWeatherKey', key);
