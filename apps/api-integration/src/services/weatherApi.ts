@@ -94,7 +94,7 @@ interface OpenWeather {
         end: number;
         description: string;
         tags: string[];
-        severity:string
+        severity: string
         urgency: string
         areas: string
     }>;
@@ -108,35 +108,46 @@ interface OpenWeather {
  */
 export const getCityMeta = async (q: string, limit: number = 5): Promise<SuccessResponse<GeoLocation[]> | ErrorResponse> => {
     const url = `${BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(q)}&limit=${limit}&appid=${API_KEY}`;
-    let response: Response | null = null;
     try {
-        response = await fetch(url);
-        if (!response.ok) throw new Error()
-        const data: GeoLocation[] = await response.json();
-        const dataMap: GeoLocation[] = data.map((p) => ({
-            name: p.name,
-            lat: p.lat,
-            lon: p.lon,
-            country: p.country,
-            state: p.state
-        }));
-        // standardise response
-        const success: SuccessResponse<GeoLocation[]> = {
-            success: true,
-            data: dataMap
-        };
-        return success
-    } catch {
-        const message = await response?.json()
-        // standardise response
-        const fail: ErrorResponse = {
+        const response: Response = await fetch(url)
+        // success
+        if (response.ok) {
+            const data: GeoLocation[] = await response.json();
+            const dataMap: GeoLocation[] = data.map((p) => ({
+                name: p.name,
+                lat: p.lat,
+                lon: p.lon,
+                country: p.country,
+                state: p.state
+            }));
+            const success: SuccessResponse<GeoLocation[]> = {
+                success: true,
+                data: dataMap
+            };
+            return success
+        }
+        // fail
+        else {
+            const message = await response.json();
+            const fail: ErrorResponse = {
+                success: false,
+                error: {
+                    code: message?.cod,
+                    message: getErrorMessage(message?.cod)
+                }
+            }
+            return fail
+        }
+    }
+    // standard fallback response
+    catch (error) {
+        return {
             success: false,
             error: {
-                code: message?.cod,
-                message: getErrorMessage(message?.cod)
+                code: 500,
+                message: (error as Error).message ?? 'Unknown error'
             }
-        }
-        return fail
+        };
     }
 }
 
@@ -148,28 +159,39 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
  */
 export const getCityNameFromCoords = async (lat: number, lon: number): Promise<SuccessResponse<GeoLocation[]> | ErrorResponse> => {
     const url = `${BASE_URL}/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${API_KEY}`
-    let response: Response | null = null;
     try {
-        response = await fetch(url)
-        if (!response.ok) throw new Error()
-        const data: GeoLocation[] = await response.json();
-        // standardise response
-        const success: SuccessResponse<GeoLocation[]> = {
-            success: true,
-            data: data
-        };
-        return success
-    } catch (error) {
-        const message = await response?.json()
-        // standardise response
-        const fail: ErrorResponse = {
+        const response: Response = await fetch(url)
+        // success
+        if (response.ok) {
+            const data: GeoLocation[] = await response.json();
+            const success: SuccessResponse<GeoLocation[]> = {
+                success: true,
+                data: data
+            };
+            return success
+        }
+        // fail
+        else {
+            const message = await response.json();
+            const fail: ErrorResponse = {
+                success: false,
+                error: {
+                    code: message?.cod,
+                    message: getErrorMessage(message?.cod)
+                }
+            }
+            return fail
+        }
+    } 
+    // standard fallback response
+    catch (error) {
+        return {
             success: false,
             error: {
-                code: message?.cod,
-                message: getErrorMessage(message?.cod) || error as string
+                code: 500,
+                message: (error as Error).message ?? 'Unknown error'
             }
-        }
-        return fail
+        };
     }
 }
 
@@ -190,6 +212,7 @@ export const getWeather = async (lat: number, lon: number, cityName?: string): P
     try {
         const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
         const response = await fetch(url);
+        // success
         if (response.ok) {
             const data: OpenWeather = await response.json();
             if (Array.isArray(data.daily)) {
@@ -201,6 +224,7 @@ export const getWeather = async (lat: number, lon: number, cityName?: string): P
             }
             return success
         }
+        // fail
         else {
             const message = await response.json();
             const fail: ErrorResponse = {
@@ -212,7 +236,9 @@ export const getWeather = async (lat: number, lon: number, cityName?: string): P
             }
             return fail
         }
-    } catch (error) {
+    } 
+    // standard fallback response
+    catch (error) {
         return {
             success: false,
             error: {
@@ -223,44 +249,52 @@ export const getWeather = async (lat: number, lon: number, cityName?: string): P
     }
 };
 
-
 /**
  * Search for locations (autocomplete)
  * @param query - Partial location name
  * @returns SuccessResponse promise (with location data) or ErrorResponse promise
  */
 export const searchLocations = async (query: string): Promise<SuccessResponse<GeoLocation[]> | ErrorResponse> => {
-    let response: SuccessResponse<GeoLocation[]> | ErrorResponse | null = null;
     try {
-        response = await getCityMeta(query, 5);
-        if (!response.success) {
-            return response;
+        const response = await getCityMeta(query, 5);
+        // success
+        if (response.success) {
+            const results = response.data.map((location) => ({
+                id: crypto.randomUUID(),
+                name: `${location.name}${location.state ? `, ${location.state}` : ''}${location.country ? `, ${location.country}` : ''}`,
+                lat: location.lat,
+                lon: location.lon,
+                country: location.country,
+                state: location.state
+            }));
+            const success: SuccessResponse<GeoLocation[]> = {
+                success: true,
+                data: results
+            };
+            return success
         }
-        const results = response.data.map((location) => ({
-            id: crypto.randomUUID(),
-            name: `${location.name}${location.state ? `, ${location.state}` : ''}${location.country ? `, ${location.country}` : ''}`,
-            lat: location.lat,
-            lon: location.lon,
-            country: location.country,
-            state: location.state
-        }));
-        // standardise response
-        const success: SuccessResponse<GeoLocation[]> = {
-            success: true,
-            data: results
-        };
-        return success
-    } catch (error) {
-        const message = await response?.json()
-        // standardise response
-        const fail: ErrorResponse = {
+        // fail
+        else {
+            const message = response.error
+            const fail: ErrorResponse = {
+                success: false,
+                error: {
+                    code: message?.code,
+                    message: getErrorMessage(String(message.code))
+                }
+            }
+            return fail
+        }
+    }
+    // standard fallback response
+    catch (error) {
+        return {
             success: false,
             error: {
-                code: message?.cod,
-                message: getErrorMessage(message?.cod) || error as string
+                code: 500,
+                message: (error as Error).message ?? 'Unknown error'
             }
-        }
-        return fail
+        };
     }
 };
 
@@ -331,30 +365,41 @@ export const transformWeatherData = (data: OpenWeather, cityName: string): Weath
  * @docs https://openweathermap.org/api/weathermaps
  */
 export const getWeatherMapUrl = async (lat: number, lon: number, zoom: number = 3, layer: WeatherLayer): Promise<SuccessResponse<string> | ErrorResponse> => {
-    let response: Response | null = null;
     const coords = getCoordsFromLatLon(lat, lon, zoom)
     const url = `${MAPS_URL}/map/${layer}/${zoom}/${coords.x}/${coords.y}.png?appid=${API_KEY}`
     try {
-        response = await fetch(url)
-        if (!response.ok) throw new Error()
-        const data = url
-        // standardise response
-        const success: SuccessResponse<string> = {
-            success: true,
-            data: data
-        };
-        return success
-    } catch (error) {
-        const message = await response?.json()
-        // standardise response
-        const fail: ErrorResponse = {
+        const response = await fetch(url)
+        // success
+        if (response.ok) {
+            const data = url
+            const success: SuccessResponse<string> = {
+                success: true,
+                data: data
+            };
+            return success
+        }
+        // fail
+        else {
+            const message = await response.json();
+            const fail: ErrorResponse = {
+                success: false,
+                error: {
+                    code: message?.cod,
+                    message: getErrorMessage(message?.cod)
+                }
+            }
+            return fail
+        }
+    }
+    // standard fallback response
+    catch (error) {
+        return {
             success: false,
             error: {
-                code: message?.cod,
-                message: getErrorMessage(message?.cod) || error as string
+                code: 500,
+                message: (error as Error).message ?? 'Unknown error'
             }
-        }
-        return fail
+        };
     }
 };
 
@@ -370,7 +415,7 @@ export const cacheWeatherData = (key: string, data: WeatherData, expirationMinut
         data,
         expiry: now.getTime() + expirationMinutes * 60 * 1000,
     };
-    localStorage.setItem(key, JSON.stringify(item));
+    return localStorage.setItem(key, JSON.stringify(item));
 };
 
 /**
