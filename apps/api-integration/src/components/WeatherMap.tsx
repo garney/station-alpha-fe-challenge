@@ -5,7 +5,7 @@ import type { WeatherLayer } from '../services/weatherApi'
 
 interface WeatherMapProps {
     weatherData: WeatherData;
-    onLocationSelect: (lat: number, lon: number) => void;
+    onLocationSelect: (lat: number, lon: number, name?: string) => void;
 }
 
 export const WeatherMap = ({ weatherData, onLocationSelect }: WeatherMapProps) => {

@@ -18,7 +18,7 @@ interface LeafletMapProps {
     lon: number;
     zoom: number;
     mapType: WeatherLayer;
-    onLocationSelect: (lat: number, lon: number) => void;
+    onLocationSelect: (lat: number, lon: number, name?: string) => void;
 }
 
 const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
@@ -58,7 +58,6 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({ lat, lon, zoom, mapType,
                 opacity: 0.7,
             }
         ).addTo(mapRef.current);
-
     }, [mapType]);
 
     useEffect(() => {

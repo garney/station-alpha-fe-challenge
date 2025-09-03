@@ -66,20 +66,20 @@ function App() {
     const weatherKey = (lat: number, lon: number) => `weather:${lat.toFixed(3)},${lon.toFixed(3)}`;
     const metaKey = (q: string) => `meta:${q.trim().toLowerCase()}`;
 
-    const setCurrentWeatherData = async (location: string | { lat: number; lon: number }) => {
+    const setCurrentWeatherData = async (location: string | { lat: number; lon: number, name: string }) => {
         try {
             setIsLoading(true);
             setError(null);
-            let lat: number, lon: number, label: string;
+            let lat: number, lon: number, label: string, name: string;
             if (typeof location === 'string') {
                 const meta =
                     getCachedWeatherData(metaKey(location)) ?? (await getCityMeta(location));
                 if (!meta?.success || !meta.data?.[0]) throw new Error('No results');
                 cacheWeatherData(metaKey(location), meta, WEATHER_TTL_MIN);
-                ({ lat, lon } = meta.data[0]);
+                ({ lat, lon, name } = meta.data[0]);
                 label = location;
             } else {
-                ({ lat, lon } = location);
+                ({ lat, lon, name } = location);
                 label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
             }
             const key = weatherKey(lat, lon);
@@ -88,7 +88,7 @@ function App() {
                 setWeatherData(cached);
                 setIsLoading(false);
             }
-            const fresh = await getWeather(lat, lon);
+            const fresh = await getWeather(lat, lon, name);
             if (!fresh.success) throw new Error();
             setWeatherData(fresh.data);
             Object.keys(localStorage).forEach(k => {
@@ -109,7 +109,7 @@ function App() {
         }
     };
 
-    const handleLocationSelect = async (lat: number, lon: number) => {
+    const handleLocationSelect = async (lat: number, lon: number, name?: string) => {
         try {
             setIsLoading(true);
             setError(null);
@@ -119,7 +119,7 @@ function App() {
                 setWeatherData(cached);
                 setIsLoading(false);
             }
-            const weather = await getWeather(lat, lon);
+            const weather = await getWeather(lat, lon, name as string);
             if (!weather.success) throw new Error();
             setWeatherData(weather.data);
             cacheWeatherData(key, weather.data, WEATHER_TTL_MIN);
@@ -161,11 +161,11 @@ function App() {
     useEffect(() => {
         if (!weatherData) return;
         let aborted = false;
-        const { lat, lon } = weatherData.location;
+        const { lat, lon, name } = weatherData.location;
         const key = weatherKey(lat, lon);
         const refresh = async () => {
             try {
-                const res = await getWeather(lat, lon);
+                const res = await getWeather(lat, lon, name);
                 if (!aborted && res.success) {
                     setWeatherData(res.data);
                     cacheWeatherData(key, res.data, WEATHER_TTL_MIN);
@@ -180,7 +180,7 @@ function App() {
             aborted = true;
             clearInterval(id);
         };
-    }, [weatherData?.location.lat, weatherData?.location.lon]);
+    }, [weatherData?.location.lat, weatherData?.location.lon, weatherData?.location.name]);
 
     return (
         <div className="weather-app">

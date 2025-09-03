@@ -68,8 +68,6 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
         return success
     } catch (error) {
         const message = await response.json()
-        console.log('message 1: ', message)
-        console.log('message 2: ', getErrorMessage(message?.cod))
         // standardise response
         const fail: ErrorResponse = {
             success: false,
@@ -83,12 +81,49 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
 }
 
 /**
+ * Get name from lat/lon coordinates
+ * @param lat - Latitude of location
+ * @param long - Longitude of location
+ * @returns City name string
+ */
+export const getCityNameFromCoords = async (lat: number, lon: number): Promise<SuccessResponse<T> | ErrorResponse> => {
+    const url = `${BASE_URL}/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${API_KEY}`
+    let response: any = {}
+    try {
+        const response = await fetch(url)
+        if (!response.ok) throw new Error()
+        const data = await response.json();
+        // standardise response
+        const success: SuccessResponse = {
+            success: true,
+            data: data
+        };
+        return success
+    } catch (error) {
+        const message = await response.json()
+        // standardise response
+        const fail: ErrorResponse = {
+            success: false,
+            error: {
+                code: message?.cod,
+                message: getErrorMessage(message?.cod) || error as string
+            }
+        }
+        return fail
+    }
+}
+
+/**
  * Get current weather data for a location
  * @param lat - Latitude of location
  * @param long - Longitude of location
  * @returns SuccessResponse promise (with weather data) or ErrorResponse promise
  */
-export const getWeather = async (lat: number, lon: number): Promise<SuccessResponse<T> | ErrorResponse> => {
+export const getWeather = async (lat: number, lon: number, cityName: string): Promise<SuccessResponse<T> | ErrorResponse> => {
+    if(!cityName) {
+        const cityObject = await getCityNameFromCoords(lat, lon)
+        cityName = cityObject.data[0].name
+    }
     let response: any = {}
     try {
         const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
@@ -102,7 +137,7 @@ export const getWeather = async (lat: number, lon: number): Promise<SuccessRespo
         // standardise response
         const success: SuccessResponse = {
             success: true,
-            data: transformWeatherData(data)
+            data: transformWeatherData(data, cityName)
         };
         return success
     } catch (error) {
@@ -164,10 +199,11 @@ export const searchLocations = async (query: string): Promise<SuccessResponse<T>
  * @param data - Raw data from API
  * @returns Transformed WeatherData object
  */
-export const transformWeatherData = (data: OpenWeather): WeatherData => {
+export const transformWeatherData = (data: OpenWeather, cityName: string): WeatherData => {
+
     const object = {
         location: {
-            name: getLocation(data.timezone).city || 'Unknown',
+            name: cityName,
             country: getLocation(data.timezone).country || 'Unknown',
             lat: data.lat || 0,
             lon: data.lon || 0
