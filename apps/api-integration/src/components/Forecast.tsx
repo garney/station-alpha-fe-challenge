@@ -34,7 +34,8 @@ export const Forecast = ({ weatherData }: ForecastProps) => {
             <img 
               src={day.day.condition.icon} 
               alt={day.day.condition.text} 
-              className="forecast-icon" 
+              className="forecast-icon"
+              aria-hidden="true"
             />
             <div className="forecast-temps">
               <span className="max-temp">{Math.round(day.day.maxtemp_c)}°</span>
@@ -42,7 +43,7 @@ export const Forecast = ({ weatherData }: ForecastProps) => {
             </div>
             <p className="forecast-condition">{day.day.condition.text}</p>
             <p className="rain-chance">
-              <span className="rain-icon">💧</span> 
+              <span className="rain-icon" aria-hidden="true">💧</span>
               {formatNumber(day.day.daily_chance_of_rain)}%
             </p>
           </div>

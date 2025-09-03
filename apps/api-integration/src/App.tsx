@@ -134,7 +134,6 @@ function App() {
                 const res = await getWeather(lat, lon);
                 if (!aborted) { 
                     setWeatherData(res.data);
-                    console.log('getting weather data...')
                 }
             } catch (e: any) {
                 console.log("Can't refresh weather data")
@@ -181,7 +180,7 @@ function App() {
                     <div className="weather-display">
                         {isLoading && <div className="loading">Loading weather data...</div>}
 
-                        {error && <div className="error-message">{error}</div>}
+                        {error && <div className="error-message" role="alert">{error}</div>}
 
                         {!isLoading && !error && !weatherData && (
                             <div className="no-data">

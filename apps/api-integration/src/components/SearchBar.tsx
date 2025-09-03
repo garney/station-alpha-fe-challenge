@@ -78,6 +78,7 @@ export const SearchBar = ({ onSearch, onError, searchHistory, addToSearchHistory
                     <input
                         type="text"
                         value={query}
+                        aria-label="Search for a city"
                         onChange={(e) => {
                             const newQuery = e.target.value;
                             setQuery(newQuery);

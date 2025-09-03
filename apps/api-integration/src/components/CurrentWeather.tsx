@@ -19,7 +19,8 @@ export const CurrentWeather = ({ weatherData }: CurrentWeatherProps) => {
         <img 
           src={current.condition.icon} 
           alt={current.condition.text} 
-          className="weather-icon" 
+          className="weather-icon"
+          aria-hidden="true"
         />
         <div className="temperature">
           <span className="temp-value">{Math.round(current.temp_c)}</span>
