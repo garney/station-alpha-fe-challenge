@@ -49,19 +49,20 @@ export const getErrorMessage = (code: string): string => {
         '429': 'Rate limited, too many requests, wait and retry later',
         '5xx': 'Server error problem, try again shortly'
     };
-    const numericCode = parseInt(code, 10);
-    // handle 400 errors
-    if (!isNaN(numericCode) && numericCode >= 400 && numericCode <= 499) {
-        console.log(errorMessages[code as keyof APIerror])
-        return errorMessages[code as keyof APIerror]
+    const numericCode = Number(code);
+    // handle 400 errors (mapped or fallback)
+    if (!Number.isNaN(numericCode) && numericCode >= 400 && numericCode <= 499) {
+        const msg = errorMessages[code as keyof APIerror];
+        console.log(msg)
+        return msg ?? 'Unknown error';
     }
     // handle 500 errors
-    if (!isNaN(numericCode) && numericCode >= 500 && numericCode <= 599) {
+    if (!Number.isNaN(numericCode) && numericCode >= 500 && numericCode <= 599) {
         console.log(errorMessages['5xx'])
-        return errorMessages['5xx']
+        return errorMessages['5xx'];
     }
-    // handle all other errors
-    const error = 'Unknown error'
+    // everything else
+const error = 'Unknown error'
     console.log(error)
     return error
 };
