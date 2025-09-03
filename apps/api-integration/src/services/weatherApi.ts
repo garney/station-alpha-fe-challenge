@@ -90,7 +90,7 @@ export const getCityNameFromCoords = async (lat: number, lon: number): Promise<S
     const url = `${BASE_URL}/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${API_KEY}`
     let response: any = {}
     try {
-        const response = await fetch(url)
+        response = await fetch(url)
         if (!response.ok) throw new Error()
         const data = await response.json();
         // standardise response
@@ -119,16 +119,19 @@ export const getCityNameFromCoords = async (lat: number, lon: number): Promise<S
  * @param long - Longitude of location
  * @returns SuccessResponse promise (with weather data) or ErrorResponse promise
  */
-export const getWeather = async (lat: number, lon: number, cityName: string): Promise<SuccessResponse<T> | ErrorResponse> => {
-    if(!cityName) {
-        const cityObject = await getCityNameFromCoords(lat, lon)
-        cityName = cityObject.data[0].name
+export const getWeather = async (lat: number, lon: number, cityName?: string): Promise<SuccessResponse<T> | ErrorResponse> => {
+    if (!cityName) {
+        const cityObject = await getCityNameFromCoords(lat, lon);
+        if (!cityObject.success) {
+            return cityObject as ErrorResponse;
+        }
+        cityName = cityObject.data[0].name;
     }
     let response: any = {}
     try {
         const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
-        const response = await fetch(url)
-        if (!response.ok) throw new Error()
+        response = await fetch(url);
+        if (!response.ok) throw new Error();
         const data = await response.json();
         // limit forecast to 5 days
         if (Array.isArray(data.daily)) {
@@ -203,7 +206,7 @@ export const transformWeatherData = (data: OpenWeather, cityName: string): Weath
 
     const object = {
         location: {
-            name: cityName,
+            name: cityName || 'Unknown',
             country: getLocation(data.timezone).country || 'Unknown',
             lat: data.lat || 0,
             lon: data.lon || 0
@@ -266,7 +269,7 @@ export const getWeatherMapUrl = async (lat: number, lon: number, zoom: number = 
     const coords = getCoordsFromLatLon(lat, lon, zoom)
     const url = `${MAPS_URL}/map/${layer}/${zoom}/${coords.x}/${coords.y}.png?appid=${API_KEY}`
     try {
-        response =  await fetch(url)
+        response = await fetch(url)
         if (!response.ok) throw new Error()
         const data = url
         // standardise response

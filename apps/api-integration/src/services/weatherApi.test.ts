@@ -56,8 +56,15 @@ describe('getCityMeta', () => {
         expect(res.error.message.trim().length).toBeGreaterThan(0); // message should not be empty
     });
 });
-
+ 
 describe('getWeather', () => {
+
+    beforeEach(() => {
+        jest.spyOn(api, 'getCityNameFromCoords').mockResolvedValue({
+            success: true,
+            data: [{ name: 'Sydney' }]
+        } as any);
+    });
 
     it('returns transformed weather data on success', async () => {
         const payload = {
@@ -88,18 +95,18 @@ describe('getWeather', () => {
         mockFetchOnce(payload, true);
         const res: any = await api.getWeather(-33.8688, 151.2093);
         expect(fetch).toHaveBeenCalledTimes(1);
-        // verify success response shape
+        // verify response shape
         expect(res).toEqual({
             success: true,
             data: res.data
         });
-        // verify daily forecast is limited to 5 days
+        // forecast is limited to 5 days
         expect(res.data.forecast.forecastday).toHaveLength(5);
     });
 
     it('returns correct error response shape', async () => { // note: specific errors are tested in helpers.test.ts
         mockFetchOnce({ cod: 499 }, false);
-        const res: any = await api.getCityMeta('Nowhere', 1);
+        const res: any = await api.getWeather(-33.8688, 151.2093, 'Sydney');
         expect(res).toEqual({
             success: false,
             error: {
@@ -188,6 +195,7 @@ describe('searchLocations', () => {
 describe('transformWeatherData', () => {
 
     it('maps OpenWeather payload to WeatherData with forecast & alerts', () => {
+        const cityName = 'Sydney'
         const payload: any = {
             lat: -33.8688,
             lon: 151.2093,
@@ -216,7 +224,7 @@ describe('transformWeatherData', () => {
                 },
             ],
         };
-        const res = api.transformWeatherData(payload);
+        const res = api.transformWeatherData(payload, cityName);
         // location
         expect(res.location).toEqual({
             name: 'Sydney',
