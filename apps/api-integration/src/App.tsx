@@ -83,7 +83,6 @@ function App() {
             } else {
                 const weather = await getWeather(location.lat, location.lon);
                 setWeatherData(weather.data);
-
                 const locationName = `${location.lat.toFixed(2)}, ${location.lon.toFixed(2)}`;
                 setSearchHistory(prev => [
                     { query: locationName, timestamp: Date.now() },
@@ -126,6 +125,28 @@ function App() {
         return () => window.removeEventListener('resize', checkBodyClass);
     }, []);
 
+    useEffect(() => {
+        if (!weatherData) return;
+        let aborted = false;
+        const { lat, lon } = weatherData.location;
+        const refresh = async () => {
+            try {
+                const res = await getWeather(lat, lon);
+                if (!aborted) { 
+                    setWeatherData(res.data);
+                    console.log('getting weather data...')
+                }
+            } catch (e: any) {
+                console.log("Can't refresh weather data")
+            }
+        };
+        const id = setInterval(refresh, 60000);
+        refresh();
+        return () => {
+            aborted = true;
+            clearInterval(id);
+        };
+    }, [weatherData?.location.lat, weatherData?.location.lon]);
 
     return (
         <div className="weather-app">
@@ -170,7 +191,6 @@ function App() {
 
                         {weatherData && (
                             <div className="weather-content">
-
                                 {!isMobileMode ? (
                                     <div>
                                         <div className="top">
@@ -224,9 +244,7 @@ function App() {
             </main>
 
             <footer className="app-footer">
-                <p>
-                    API Integration Challenge | Created for Station Alpha Frontend Developer Interviews
-                </p>
+                <p>API Integration Challenge | Created for Station Alpha Frontend Developer Interviews</p>
             </footer>
         </div>
     );
