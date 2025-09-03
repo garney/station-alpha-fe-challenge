@@ -278,8 +278,7 @@ export const getWeatherMapUrl = async (lat: number, lon: number, zoom: number = 
             data: data
         };
         return success
-    }
-    catch(error) {
+    } catch (error) {
         const message = await response.json()
         // standardise response
         const fail: ErrorResponse = {

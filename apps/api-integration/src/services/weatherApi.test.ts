@@ -14,6 +14,9 @@ jest.mock('../lib/env', () => ({
 if (!(global as any).crypto) (global as any).crypto = {} as any;
 if (!(global as any).crypto.randomUUID) (global as any).crypto.randomUUID = () => 'uuid-123';
 
+const mockFetch = jest.fn();
+global.fetch = mockFetch;
+
 beforeEach(() => {
     jest.resetAllMocks();
     localStorage.clear();
@@ -26,7 +29,7 @@ afterEach(() => {
 });
 
 function mockFetchOnce(payload: any, ok = true) {
-    (global as any).fetch = jest.fn().mockResolvedValue({ ok, json: async () => payload, });
+    mockFetch.mockResolvedValue({ ok, json: async () => payload });
 }
 
 describe('getCityMeta', () => {
@@ -56,7 +59,56 @@ describe('getCityMeta', () => {
         expect(res.error.message.trim().length).toBeGreaterThan(0); // message should not be empty
     });
 });
- 
+
+describe('getCityNameFromCoords', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    it('should return success response with data when API call is successful', async () => {
+        const mockData = [{ name: 'London', country: 'UK' }];
+        mockFetchOnce(mockData, true);
+        const result = await api.getCityNameFromCoords(51.5074, -0.1278);
+        expect(mockFetch).toHaveBeenCalledWith(
+            'https://api.example.test/geo/1.0/reverse?lat=51.5074&lon=-0.1278&limit=1&appid=test-key'
+        );
+        expect(result).toEqual({
+            success: true,
+            data: mockData
+        });
+    });
+
+    it('returns correct error response shape', async () => { // note: specific errors are tested in helpers.test.ts
+        mockFetchOnce({ cod: 404 }, false);
+        const res = await api.getCityNameFromCoords(0, 0);
+        expect(res).toEqual({
+            success: false,
+            error: {
+                code: expect.any(Number),
+                message: expect.any(String)
+            }
+        });
+        expect(res.error.message.trim().length).toBeGreaterThan(0); // message should not be empty
+    });
+
+    it('should handle different coordinate values correctly', async () => {
+        const mockData = [{ name: 'New York', country: 'US' }];
+        mockFetchOnce(mockData, true);
+        // negative coordinates
+        await api.getCityNameFromCoords(-40.9006, 174.8860);
+        expect(mockFetch).toHaveBeenCalledWith(
+            'https://api.example.test/geo/1.0/reverse?lat=-40.9006&lon=174.886&limit=1&appid=test-key'
+        );
+        mockFetch.mockClear();
+        mockFetchOnce(mockData, true);
+        // decimal coordinates
+        await api.getCityNameFromCoords(35.6895, 139.6917);
+        expect(mockFetch).toHaveBeenCalledWith(
+            'https://api.example.test/geo/1.0/reverse?lat=35.6895&lon=139.6917&limit=1&appid=test-key'
+        );
+    });
+});
+
 describe('getWeather', () => {
 
     beforeEach(() => {
@@ -107,6 +159,7 @@ describe('getWeather', () => {
     it('returns correct error response shape', async () => { // note: specific errors are tested in helpers.test.ts
         mockFetchOnce({ cod: 499 }, false);
         const res: any = await api.getWeather(-33.8688, 151.2093, 'Sydney');
+        console.log('res: ', res)
         expect(res).toEqual({
             success: false,
             error: {
@@ -276,17 +329,20 @@ describe('transformWeatherData', () => {
 });
 
 describe('getWeatherMapUrl', () => {
-
     it('returns a tile URL when OK', async () => {
-        (global as any).fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+        mockFetchOnce({}, true);
         const res: any = await api.getWeatherMapUrl(-33.86, 151.21, 3, 'precipitation_new');
         expect(res.success).toBe(true);
         expect(res.data).toMatch(/\/map\/precipitation_new\/3\/\d+\/\d+\.png/);
         expect(res.data).toContain('?appid=');
     });
 
-    it('returns correct error response shape', async () => { // note: specific errors are tested in helpers.test.ts
-        mockFetchOnce({ cod: 499 }, false);
+    it('returns correct error response shape', async () => {
+        const mockResponse = {
+            ok: false,
+            json: jest.fn().mockResolvedValue({ cod: 499, message: 'Error' })
+        };
+        mockFetch.mockResolvedValue(mockResponse as any);
         const res: any = await api.getWeatherMapUrl(0, 0, 3, 'clouds_new');
         expect(res).toEqual({
             success: false,
@@ -295,7 +351,7 @@ describe('getWeatherMapUrl', () => {
                 message: expect.any(String)
             }
         });
-        expect(res.error.message.trim().length).toBeGreaterThan(0); // message should not be empty
+        expect(res.error.message.trim().length).toBeGreaterThan(0);
     });
 });
 
@@ -328,3 +384,4 @@ describe('weather data cache helpers', () => {
         expect(api.getCachedWeatherData('missing-key')).toBeNull();
     });
 });
+
