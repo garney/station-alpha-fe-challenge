@@ -1,11 +1,11 @@
 import { WeatherData } from '../App';
-import type { ErrorResponse } from '../lib/helpers';
-import { getLocation, celsiusToFahrenheit, getWindDirection, getErrorMessage, getCoordsFromLatLon } from './../lib/helpers'
+import { ErrorResponse, getLocation, celsiusToFahrenheit, getWindDirection, getErrorMessage, getCoordsFromLatLon } from '../lib/helpers'
+import { viteEnv } from '../lib/env'
 
-const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
-const BASE_URL = import.meta.env.VITE_OPENWEATHER_BASE_URL;
-const IMAGE_URL = import.meta.env.VITE_OPENWEATHER_IMAGE_URL;
-const MAPS_URL = import.meta.env.VITE_OPENWEATHER_MAPS_URL;
+const API_KEY = viteEnv.VITE_OPENWEATHER_API_KEY ?? '';
+const BASE_URL = viteEnv.VITE_OPENWEATHER_BASE_URL ?? '';
+const IMAGE_URL = viteEnv.VITE_OPENWEATHER_IMAGE_URL ?? '';
+const MAPS_URL = viteEnv.VITE_OPENWEATHER_MAPS_URL ?? '';
 
 interface SuccessResponse<T> {
     success: true;
@@ -68,12 +68,14 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
         return success
     } catch (error) {
         const message = await response.json()
+        console.log('message 1: ', message)
+        console.log('message 2: ', getErrorMessage(message?.cod))
         // standardise response
         const fail: ErrorResponse = {
             success: false,
             error: {
                 code: message?.cod,
-                message: getErrorMessage(message?.cod) || error as string
+                message: getErrorMessage(message?.cod)
             }
         }
         return fail
@@ -162,7 +164,7 @@ export const searchLocations = async (query: string): Promise<SuccessResponse<T>
  * @param data - Raw data from API
  * @returns Transformed WeatherData object
  */
-const transformWeatherData = (data: OpenWeather): WeatherData => {
+export const transformWeatherData = (data: OpenWeather): WeatherData => {
     const object = {
         location: {
             name: getLocation(data.timezone).city || 'Unknown',
