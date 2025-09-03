@@ -275,14 +275,11 @@ export const cacheWeatherData = (key: string, data: any, expirationMinutes: numb
 export const getCachedWeatherData = (key: string): any | null => {
     const itemStr = localStorage.getItem(key);
     if (!itemStr) return null;
-
     const item = JSON.parse(itemStr);
     const now = new Date();
-
     if (now.getTime() > item.expiry) {
         localStorage.removeItem(key);
         return null;
     }
-
     return item.data;
 }; 

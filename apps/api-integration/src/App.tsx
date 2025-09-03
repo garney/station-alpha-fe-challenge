@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react'
-import './App.css'
-import { getCityMeta, getWeather } from './services/weatherApi'
-import { CurrentWeather } from './components/CurrentWeather'
-import { Forecast } from './components/Forecast'
-import { SearchBar } from './components/SearchBar'
-import { WeatherMap } from './components/WeatherMap'
-import { WeatherAlerts } from './components/WeatherAlerts'
+import { useState, useEffect } from 'react';
+import './App.css';
+import { getCityMeta, getWeather } from './services/weatherApi';
+import { CurrentWeather } from './components/CurrentWeather';
+import { Forecast } from './components/Forecast';
+import { SearchBar } from './components/SearchBar';
+import { WeatherMap } from './components/WeatherMap';
+import { WeatherAlerts } from './components/WeatherAlerts';
+import { cacheWeatherData, getCachedWeatherData } from './services/weatherApi';
 
 export interface WeatherData {
     location: {
@@ -17,11 +18,7 @@ export interface WeatherData {
     current: {
         temp_c: number;
         temp_f: number;
-        condition: {
-            text: string;
-            icon: string;
-            code: number;
-        };
+        condition: { text: string; icon: string; code: number };
         wind_kph: number;
         wind_dir: string;
         humidity: number;
@@ -35,10 +32,7 @@ export interface WeatherData {
             day: {
                 maxtemp_c: number;
                 mintemp_c: number;
-                condition: {
-                    text: string;
-                    icon: string;
-                };
+                condition: { text: string; icon: string };
                 daily_chance_of_rain: number;
             };
         }>;
@@ -68,30 +62,48 @@ function App() {
     const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
     const [isMobileMode, setIsMobileMode] = useState<boolean>(false);
 
+    const WEATHER_TTL_MIN = 30;
+    const weatherKey = (lat: number, lon: number) => `weather:${lat.toFixed(3)},${lon.toFixed(3)}`;
+    const metaKey = (q: string) => `meta:${q.trim().toLowerCase()}`;
+
     const setCurrentWeatherData = async (location: string | { lat: number; lon: number }) => {
         try {
             setIsLoading(true);
             setError(null);
+            let lat: number, lon: number, label: string;
             if (typeof location === 'string') {
-                const meta = await getCityMeta(location);
-                const weather = await getWeather(meta.data[0].lat, meta.data[0].lon);
-                setWeatherData(weather.data);
-                setSearchHistory(prev => [
-                    { query: location, timestamp: Date.now() },
-                    ...prev.filter(item => item.query !== location).slice(0, 9)
-                ]);
+                const meta =
+                    getCachedWeatherData(metaKey(location)) ?? (await getCityMeta(location));
+                if (!meta?.success || !meta.data?.[0]) throw new Error('No results');
+                cacheWeatherData(metaKey(location), meta, WEATHER_TTL_MIN);
+                ({ lat, lon } = meta.data[0]);
+                label = location;
             } else {
-                const weather = await getWeather(location.lat, location.lon);
-                setWeatherData(weather.data);
-                const locationName = `${location.lat.toFixed(2)}, ${location.lon.toFixed(2)}`;
-                setSearchHistory(prev => [
-                    { query: locationName, timestamp: Date.now() },
-                    ...prev.filter(item => item.query !== locationName).slice(0, 9)
-                ]);
+                ({ lat, lon } = location);
+                label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
             }
-            setIsLoading(false);
-        } catch (e: any) {
+            const key = weatherKey(lat, lon);
+            const cached = getCachedWeatherData(key);
+            if (cached) {
+                setWeatherData(cached);
+                setIsLoading(false);
+            }
+            const fresh = await getWeather(lat, lon);
+            setWeatherData(fresh.data);
+            Object.keys(localStorage).forEach(k => {
+                if (k.startsWith("weather:") || k.startsWith("meta:")) {
+                    localStorage.removeItem(k);
+                }
+            });
+            cacheWeatherData(key, fresh.data, WEATHER_TTL_MIN);
+            localStorage.setItem('lastWeatherKey', key);
+            setSearchHistory(prev => [
+                { query: label, timestamp: Date.now() },
+                ...prev.filter(i => i.query !== label).slice(0, 9),
+            ]);
+        } catch {
             setError("We can't find weather for your selection, please try another location.");
+        } finally {
             setIsLoading(false);
         }
     };
@@ -100,20 +112,29 @@ function App() {
         try {
             setIsLoading(true);
             setError(null);
+            const key = weatherKey(lat, lon);
+            const cached = getCachedWeatherData(key);
+            if (cached) {
+                setWeatherData(cached);
+                setIsLoading(false);
+            }
             const weather = await getWeather(lat, lon);
             setWeatherData(weather.data);
+            cacheWeatherData(key, weather.data, WEATHER_TTL_MIN);
+            localStorage.setItem('lastWeatherKey', key);
             const locationName = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
             setSearchHistory(prev => [
                 { query: locationName, timestamp: Date.now() },
-                ...prev.filter(item => item.query !== locationName).slice(0, 9)
+                ...prev.filter(item => item.query !== locationName).slice(0, 9),
             ]);
-            setIsLoading(false);
-        } catch (e: any) {
+        } catch {
             setError("We can't find weather for the selected location, please try another spot.");
+        } finally {
             setIsLoading(false);
         }
     };
 
+    // responsive classes
     useEffect(() => {
         const targetClasses = ['laptop-small', 'tablet-mode', 'mobile-large', 'mobile-regular', 'mobile-small'];
         const checkBodyClass = () => {
@@ -125,22 +146,34 @@ function App() {
         return () => window.removeEventListener('resize', checkBodyClass);
     }, []);
 
+    // hydrate from cache
+    useEffect(() => {
+        const lastKey = localStorage.getItem('lastWeatherKey');
+        if (lastKey) {
+            const cached = getCachedWeatherData(lastKey);
+            if (cached) setWeatherData(cached);
+        }
+    }, []);
+
+    // refresh data & local storage
     useEffect(() => {
         if (!weatherData) return;
         let aborted = false;
         const { lat, lon } = weatherData.location;
+        const key = weatherKey(lat, lon);
         const refresh = async () => {
             try {
                 const res = await getWeather(lat, lon);
-                if (!aborted) { 
+                if (!aborted) {
                     setWeatherData(res.data);
+                    cacheWeatherData(key, res.data, WEATHER_TTL_MIN);
+                    localStorage.setItem('lastWeatherKey', key);
                 }
-            } catch (e: any) {
-                console.log("Can't refresh weather data")
+            } catch {
+                console.log("Can't refresh weather data");
             }
         };
         const id = setInterval(refresh, 60000);
-        refresh();
         return () => {
             aborted = true;
             clearInterval(id);
@@ -151,41 +184,33 @@ function App() {
         <div className="weather-app">
             <header className="app-header">
                 <h1>Weather Dashboard</h1>
-                <p className="app-description">
-                    Get real-time weather information for any location
-                </p>
+                <p className="app-description">Get real-time weather information for any location</p>
             </header>
 
             <main className="app-content">
-
                 <section className="implementation-area">
                     <div className="search-container">
                         <SearchBar
-                            onSearch={(location) => {
-                                setCurrentWeatherData(location)
-                            }}
+                            onSearch={(location) => setCurrentWeatherData(location)}
                             searchHistory={searchHistory}
-                            onError={() => {
-                                setError("We can't load the weather for your selected city sorry!");
-                            }}
-                            addToSearchHistory={(query) => {
+                            onError={() =>
+                                setError("We can't load the weather for your selected city sorry!")
+                            }
+                            addToSearchHistory={(query) =>
                                 setSearchHistory(prev => [
                                     { query, timestamp: Date.now() },
-                                    ...prev.filter(item => item.query !== query).slice(0, 9)
-                                ]);
-                            }}
+                                    ...prev.filter(item => item.query !== query).slice(0, 9),
+                                ])
+                            }
                         />
                     </div>
 
                     <div className="weather-display">
                         {isLoading && <div className="loading">Loading weather data...</div>}
-
                         {error && <div className="error-message" role="alert">{error}</div>}
 
                         {!isLoading && !error && !weatherData && (
-                            <div className="no-data">
-                                Search for a location to see weather information
-                            </div>
+                            <div className="no-data">Search for a location to see weather information</div>
                         )}
 
                         {weatherData && (
@@ -217,7 +242,7 @@ function App() {
                                             </div>
                                         </div>
                                     </div>
-                                ) :
+                                ) : (
                                     <div>
                                         <div className="current-weather">
                                             <CurrentWeather weatherData={weatherData} />
@@ -235,7 +260,7 @@ function App() {
                                             />
                                         </div>
                                     </div>
-                                }
+                                )}
                             </div>
                         )}
                     </div>
