@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mockUsers } from './fixtures/users'
+import { mockUsersWithCompany } from './fixtures/users'
 
 test('AC1: verify table headers display correctly', async ({ page }) => {
 
@@ -8,7 +8,7 @@ test('AC1: verify table headers display correctly', async ({ page }) => {
         await route.fulfill({
             status: 200,
             contentType: 'application/json',
-            body: JSON.stringify(mockUsers),
+            body: JSON.stringify(mockUsersWithCompany),
         });
     });
 

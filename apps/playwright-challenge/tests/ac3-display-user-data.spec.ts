@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mockUsers } from './fixtures/users'
+import { mockUsersWithCompany } from './fixtures/users'
 
 test('AC3: the table correctly displays user & website link data in each column', async ({ page }) => {
 
@@ -8,7 +8,7 @@ test('AC3: the table correctly displays user & website link data in each column'
         await route.fulfill({
             status: 200,
             contentType: 'application/json',
-            body: JSON.stringify(mockUsers),
+            body: JSON.stringify(mockUsersWithCompany),
         });
     });
 

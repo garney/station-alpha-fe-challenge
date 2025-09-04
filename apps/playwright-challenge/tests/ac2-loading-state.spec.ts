@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mockUsers } from './fixtures/users'
+import { mockUsersWithCompany } from './fixtures/users'
 
 test('AC2: a loading state is shown while fetching data', async ({ page }) => {
 
@@ -9,7 +9,7 @@ test('AC2: a loading state is shown while fetching data', async ({ page }) => {
         await route.fulfill({
             status: 200,
             contentType: 'application/json',
-            body: JSON.stringify(mockUsers),
+            body: JSON.stringify(mockUsersWithCompany),
         });
     });
 
@@ -33,7 +33,7 @@ test('AC2: the loading state is replaced with the user table once data is loaded
         await route.fulfill({
             status: 200,
             contentType: 'application/json',
-            body: JSON.stringify(mockUsers),
+            body: JSON.stringify(mockUsersWithCompany),
         });
     });
 
