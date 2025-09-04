@@ -83,7 +83,11 @@ function App() {
                 const cachedData = getCachedWeatherData(metaKey(location)) as SuccessResponse<GeoLocation[]> | ErrorResponse | null;
                 const meta = cachedData || await getCityMeta(location);
                 // data found or not
-                if (!meta?.success || !meta.data?.[0]) throw new Error('No results');
+                if (!meta?.success || !meta.data?.[0]) {
+                    setHasError(true)
+                    setErrorMessage(defaultErrorMessage)
+                    throw new Error('No results');
+                }
                 // cache result
                 cacheWeatherData(metaKey(location), meta, WEATHER_TTL_MIN);
                 // extract data
