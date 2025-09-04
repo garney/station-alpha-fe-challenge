@@ -73,7 +73,7 @@ describe("getErrorMessage helper", () => {
     expect(getErrorMessage(400)).toBe("Bad request, some fields are invalid");
     expect(getErrorMessage(401)).toBe("Unauthorized, please add or refresh your API key");
     expect(getErrorMessage(404)).toBe("No data found for the location");
-    expect(getErrorMessage(429)).toBe("Rate limited, too many requests, please wait and retry later");
+    expect(getErrorMessage(429)).toBe("Rate limited, too many requests, please wait 30 seconds & retry later");
   });
 
   it("returns 5xx for any 500–599 code", () => {

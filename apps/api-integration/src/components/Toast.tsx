@@ -63,7 +63,7 @@ const TextContainer = styled.div`
 
 const Title = styled.p`
   padding: 10px 10px;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 500;
   color: #111827;
   margin: 0;

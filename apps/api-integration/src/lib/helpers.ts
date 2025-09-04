@@ -44,7 +44,7 @@ export const getErrorMessage = (code: number): string => {
         '400': 'Bad request, some fields are invalid',
         '401': 'Unauthorized, please add or refresh your API key',
         '404': 'No data found for the location',
-        '429': 'Rate limited, too many requests, please wait and retry later',
+        '429': 'Rate limited, too many requests, please wait 30 seconds & retry later',
         '5xx': 'Server error problem, please try again shortly'
     };
     // handle 400 errors (mapped or fallback)
@@ -76,3 +76,25 @@ export const getCoordsFromLatLon = (lat: number, lon: number, zoom: number) => {
 export const formatNumber = (num: number): number => {
     return Number(num.toFixed(2));
 };
+
+export const setRateLimitExpiry = (keyName: string, cooldown: number) => {
+    const expiry = Date.now() + cooldown;
+    localStorage.setItem(keyName, expiry.toString());
+    setTimeout(() => {
+        const value = localStorage.getItem(keyName);
+        if (value && Number(value) <= Date.now()) {
+            localStorage.removeItem(keyName);
+        }
+    }, cooldown + 100);
+}
+
+export const getRateLimitExpiry = (keyName: string) => {
+    const value = localStorage.getItem(keyName);
+    if (!value) return 0;
+    const expiry = Number(value);
+    if (Date.now() > expiry) {
+        localStorage.removeItem(keyName);
+        return 0;
+    }
+    return expiry;
+}
