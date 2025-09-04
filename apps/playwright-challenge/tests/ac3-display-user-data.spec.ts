@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mockUsersWithCompany } from './fixtures/users';
+import { mockUsersWithCompany, mockUsersWithoutCompany } from './fixtures/users';
 
 test('AC3: the API mock returns a list of users', async ({ page }) => {
 
@@ -86,3 +86,53 @@ test('AC3: links in the website column point to the correct URL', async ({ page 
     await expect(website105).toHaveAttribute('target', '_blank');
     await expect(website105).toHaveAttribute('rel', 'noopener noreferrer');
 });
+
+test('AC3: edge case where table shows "No users found" when API returns empty array', async ({ page }) => {
+
+    // mock API for user data (empty array)
+    await page.route('**/users', async (route) => {
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify([]),
+        });
+    });
+
+    // launch app
+    await page.goto('http://localhost:3677');
+
+    // testing checks
+    await expect(page.locator('[data-testid="no-users"]')).toBeVisible();
+    await expect(page.locator('[data-testid="no-users"]')).toHaveText('No users found.');
+    await expect(page.locator('[data-testid="user-table"] table')).toHaveCount(0);
+});
+
+test('AC3: edge case where website cell renders correctly when user has no website', async ({ page }) => {
+
+    // clone mock users but remove website
+    const mockUsersMissingWebsite = mockUsersWithCompany.map(user =>
+        user.id === 101 ? { ...user, website: '' } : user
+    );
+
+    // mock API for user data
+    await page.route('**/users', async (route) => {
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(mockUsersMissingWebsite),
+        });
+    });
+
+    // launch app
+    await page.goto('http://localhost:3677');
+
+    // define element
+    const website101 = page.locator('[data-testid="website-101"] a');
+
+    // testing checks
+    await expect(website101).toHaveCount(1);
+    await expect(website101).not.toBeVisible();
+    await expect(website101).toHaveText('');
+    await expect(website101).toHaveAttribute('href', 'https://');
+});
+
