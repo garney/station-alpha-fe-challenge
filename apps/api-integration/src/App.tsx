@@ -6,6 +6,7 @@ import { Forecast } from './components/Forecast';
 import { SearchBar } from './components/SearchBar';
 import { WeatherMap } from './components/WeatherMap';
 import { WeatherAlerts } from './components/WeatherAlerts';
+import { Toast } from './components/Toast';
 import { cacheWeatherData, getCachedWeatherData } from './services/weatherApi';
 import type { SuccessResponse, GeoLocation } from './services/weatherApi';
 import type { ErrorResponse } from './lib/helpers'
@@ -60,7 +61,8 @@ export interface SearchHistoryItem {
 function App() {
     const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
+    const [hasError, setHasError] = useState<boolean>(false);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
     const [isMobileMode, setIsMobileMode] = useState<boolean>(false);
 
@@ -68,17 +70,26 @@ function App() {
     const weatherKey = (lat: number, lon: number) => `weather:${lat.toFixed(3)},${lon.toFixed(3)}`;
     const metaKey = (q: string) => `meta:${q.trim().toLowerCase()}`;
 
+    const defaultErrorMessage: string = "Sorry, we can't find weather for that location, please try another location."
+
     const setCurrentWeatherData = async (location: string | { lat: number; lon: number, name: string }) => {
         try {
             setIsLoading(true);
-            setError(null);
+            setErrorMessage(null);
             let lat: number, lon: number, label: string, name: string;
+            // check cache first
             if (typeof location === 'string') {
-                const meta = getCachedWeatherData(metaKey(location)) as SuccessResponse<GeoLocation[]> | ErrorResponse | null ?? (await getCityMeta(location));
+                // get data
+                const cachedData = getCachedWeatherData(metaKey(location)) as SuccessResponse<GeoLocation[]> | ErrorResponse | null;
+                const meta = cachedData || await getCityMeta(location);
+                // data found or not
                 if (!meta?.success || !meta.data?.[0]) throw new Error('No results');
+                // cache result
                 cacheWeatherData(metaKey(location), meta, WEATHER_TTL_MIN);
+                // extract data
                 ({ lat, lon, name } = meta.data[0]);
                 label = location;
+            // no cache exists
             } else {
                 ({ lat, lon, name } = location);
                 label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
@@ -104,7 +115,8 @@ function App() {
                 ...prev.filter(i => i.query !== label).slice(0, 9),
             ]);
         } catch {
-            setError("We can't find weather for your selection, please try another location.");
+            setHasError(true)
+            setErrorMessage(defaultErrorMessage);
         } finally {
             setIsLoading(false);
         }
@@ -113,7 +125,7 @@ function App() {
     const handleLocationSelect = async (lat: number, lon: number, name?: string) => {
         try {
             setIsLoading(true);
-            setError(null);
+            setErrorMessage(null);
             const key = weatherKey(lat, lon);
             const cached = getCachedWeatherData<WeatherData>(key);
             if (cached) {
@@ -131,7 +143,8 @@ function App() {
                 ...prev.filter(item => item.query !== locationName).slice(0, 9),
             ]);
         } catch {
-            setError("We can't find weather for the selected location, please try another spot.");
+            setHasError(true)
+            setErrorMessage(defaultErrorMessage);
         } finally {
             setIsLoading(false);
         }
@@ -191,13 +204,16 @@ function App() {
             </header>
 
             <main className="app-content">
+
+                <Toast message={errorMessage} visible={hasError} onClose={() => setHasError(false)} />
+
                 <section className="implementation-area">
                     <div className="search-container">
                         <SearchBar
                             onSearch={(location) => setCurrentWeatherData(location)}
                             searchHistory={searchHistory}
                             onError={() =>
-                                setError("We can't load the weather for your selected city sorry!")
+                                setErrorMessage(defaultErrorMessage)
                             }
                             addToSearchHistory={(query) =>
                                 setSearchHistory(prev => [
@@ -210,9 +226,8 @@ function App() {
 
                     <div className="weather-display">
                         {isLoading && <div className="loading">Loading weather data...</div>}
-                        {error && <div className="error-message" role="alert">{error}</div>}
 
-                        {!isLoading && !error && !weatherData && (
+                        {!isLoading && !errorMessage && !weatherData && (
                             <div className="no-data">Search for a location to see weather information</div>
                         )}
 
