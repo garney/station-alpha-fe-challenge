@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 test('AC6: the error shows modal and allows dismissal', async ({ page }) => {
+
+    // mock API for user data
     await page.route('**/users', async (route) => {
         await route.fulfill({
             status: 500,

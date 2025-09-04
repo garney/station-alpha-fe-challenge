@@ -1,14 +1,35 @@
 import { test, expect } from '@playwright/test';
+import { mockUsers } from './fixtures/users'
 
 test('AC2: a loading state is shown while fetching data', async ({ page }) => {
+
+    // mock API for user data
+    await page.route('**/users', async (route) => {
+        await new Promise(res => setTimeout(res, 1000)); // delay the response
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(mockUsers),
+        });
+    });
+
     await page.goto('http://localhost:3677');
     const spinner = page.locator('[data-testid="loading-spinner"]');
     await expect(spinner).toBeVisible();
     await expect(spinner).toHaveText('Loading users...');
     await expect(spinner).toBeHidden();
 });
-
 test('AC2: the loading state is replaced with the user table once data is loaded', async ({ page }) => {
+
+    // mock API for user data
+    await page.route('**/users', async (route) => {
+        await new Promise(res => setTimeout(res, 1000)); // delay the response
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(mockUsers),
+        });
+    });
     await page.goto('http://localhost:3677');
     const spinner = page.locator('[data-testid="loading-spinner"]');
     const table = page.locator('[data-testid="user-table"]');

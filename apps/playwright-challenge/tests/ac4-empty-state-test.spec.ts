@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('AC4: that "No users found" shows when API returns empty response', async ({ page }) => {
 
+    // mock API for user data
     await page.route('**/users', async (route) => {
         await route.fulfill({
             status: 200,
