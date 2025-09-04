@@ -70,7 +70,8 @@ describe('getCityNameFromCoords', () => {
         mockFetchOnce(mockData, true);
         const result = await api.getCityNameFromCoords(51.5074, -0.1278);
         expect(mockFetch).toHaveBeenCalledWith(
-            'https://api.example.test/geo/1.0/reverse?lat=51.5074&lon=-0.1278&limit=1&appid=test-key'
+            'https://api.example.test/geo/1.0/reverse?lat=51.5074&lon=-0.1278&limit=1&appid=test-key',
+            undefined
         );
         expect(result).toEqual({
             success: true,
@@ -97,14 +98,16 @@ describe('getCityNameFromCoords', () => {
         // negative coordinates
         await api.getCityNameFromCoords(-40.9006, 174.8860);
         expect(mockFetch).toHaveBeenCalledWith(
-            'https://api.example.test/geo/1.0/reverse?lat=-40.9006&lon=174.886&limit=1&appid=test-key'
+            'https://api.example.test/geo/1.0/reverse?lat=-40.9006&lon=174.886&limit=1&appid=test-key',
+            undefined
         );
         mockFetch.mockClear();
         mockFetchOnce(mockData, true);
         // decimal coordinates
         await api.getCityNameFromCoords(35.6895, 139.6917);
         expect(mockFetch).toHaveBeenCalledWith(
-            'https://api.example.test/geo/1.0/reverse?lat=35.6895&lon=139.6917&limit=1&appid=test-key'
+            'https://api.example.test/geo/1.0/reverse?lat=35.6895&lon=139.6917&limit=1&appid=test-key',
+            undefined
         );
     });
 });

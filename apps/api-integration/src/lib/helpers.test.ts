@@ -69,23 +69,23 @@ describe("getErrorMessage helper", () => {
   const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
   afterAll(() => logSpy.mockRestore());
 
-  it("returns mapped 4xx messages", () => {
-    expect(getErrorMessage("400")).toBe("Bad request, some fields are invalid");
-    expect(getErrorMessage("401")).toBe("Unauthorized, add or refresh your API key");
-    expect(getErrorMessage("404")).toBe("No data found for the location");
-    expect(getErrorMessage("429")).toBe("Rate limited, too many requests, wait and retry later");
+  it("returns mapped 4xx mesags", () => {
+    expect(getErrorMessage(400)).toBe("Bad request, some fields are invalid");
+    expect(getErrorMessage(401)).toBe("Unauthorized, please add or refresh your API key");
+    expect(getErrorMessage(404)).toBe("No data found for the location");
+    expect(getErrorMessage(429)).toBe("Rate limited, too many requests, please wait and retry later");
   });
 
   it("returns 5xx for any 500–599 code", () => {
-    expect(getErrorMessage("500")).toBe("Server error problem, try again shortly");
-    expect(getErrorMessage("503")).toBe("Server error problem, try again shortly");
-    expect(getErrorMessage("599")).toBe("Server error problem, try again shortly");
+    expect(getErrorMessage(500)).toBe("Server error problem, please try again shortly");
+    expect(getErrorMessage(503)).toBe("Server error problem, please try again shortly");
+    expect(getErrorMessage(599)).toBe("Server error problem, please try again shortly");
   });
 
   it("returns 'Unknown error' for anything else", () => {
-    expect(getErrorMessage("418")).toBe("Unknown error");
-    expect(getErrorMessage("abc")).toBe("Unknown error");
-    expect(getErrorMessage("")).toBe("Unknown error");
+    expect(getErrorMessage(418)).toBe("Unknown error");
+    expect(getErrorMessage(911)).toBe("Unknown error");
+    expect(getErrorMessage(100)).toBe("Unknown error");
   });
 });
 
