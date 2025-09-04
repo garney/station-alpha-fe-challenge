@@ -42,10 +42,10 @@ export const cleanText = (name: string): string => {
 export const getErrorMessage = (code: number): string => {
     const errorMessages: APIerror = {
         '400': 'Bad request, some fields are invalid',
-        '401': 'Unauthorized, add or refresh your API key',
+        '401': 'Unauthorized, please add or refresh your API key',
         '404': 'No data found for the location',
-        '429': 'Rate limited, too many requests, wait and retry later',
-        '5xx': 'Server error problem, try again shortly'
+        '429': 'Rate limited, too many requests, please wait and retry later',
+        '5xx': 'Server error problem, please try again shortly'
     };
     // handle 400 errors (mapped or fallback)
     if (code >= 400 && code <= 499) {

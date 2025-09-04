@@ -6,6 +6,7 @@ const API_KEY = viteEnv.VITE_OPENWEATHER_API_KEY ?? '';
 const BASE_URL = viteEnv.VITE_OPENWEATHER_BASE_URL ?? '';
 const IMAGE_URL = viteEnv.VITE_OPENWEATHER_IMAGE_URL ?? '';
 const MAPS_URL = viteEnv.VITE_OPENWEATHER_MAPS_URL ?? '';
+const FORCE_429_ERROR = viteEnv.VITE_FORCE_429_ERROR ?? '';
 
 export interface SuccessResponse<T> {
     success: true;
@@ -109,6 +110,17 @@ interface OpenWeather {
 export const getCityMeta = async (q: string, limit: number = 5): Promise<SuccessResponse<GeoLocation[]> | ErrorResponse> => {
     const url = `${BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(q)}&limit=${limit}&appid=${API_KEY}`;
     try {
+        // feature flag
+        if (FORCE_429_ERROR === 'true') {
+            const code = 429;
+            return {
+                success: false,
+                error: {
+                    code,
+                    message: getErrorMessage(code)
+                }
+            };
+        }
         const response: Response = await fetch(url)
         // success
         if (response.ok) {
@@ -162,6 +174,17 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
 export const getCityNameFromCoords = async (lat: number, lon: number): Promise<SuccessResponse<GeoLocation[]> | ErrorResponse> => {
     const url = `${BASE_URL}/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${API_KEY}`
     try {
+        // feature flag
+        if (FORCE_429_ERROR === 'true') {
+            const code = 429;
+            return {
+                success: false,
+                error: {
+                    code,
+                    message: getErrorMessage(code)
+                }
+            };
+        }
         const response: Response = await fetch(url)
         // success
         if (response.ok) {
@@ -212,8 +235,19 @@ export const getWeather = async (lat: number, lon: number, cityName?: string): P
         }
         cityName = cityObject.data[0].name;
     }
+    const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
     try {
-        const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
+        // feature flag
+        if (FORCE_429_ERROR === 'true') {
+            const code = 429;
+            return {
+                success: false,
+                error: {
+                    code,
+                    message: getErrorMessage(code)
+                }
+            };
+        }
         const response = await fetch(url);
         // success
         if (response.ok) {
@@ -260,6 +294,17 @@ export const getWeather = async (lat: number, lon: number, cityName?: string): P
  */
 export const searchLocations = async (query: string): Promise<SuccessResponse<GeoLocation[]> | ErrorResponse> => {
     try {
+        // feature flag
+        if (FORCE_429_ERROR === 'true') {
+            const code = 429;
+            return {
+                success: false,
+                error: {
+                    code,
+                    message: getErrorMessage(code)
+                }
+            };
+        }
         const response = await getCityMeta(query, 5);
         // success
         if (response.success) {
@@ -373,6 +418,17 @@ export const getWeatherMapUrl = async (lat: number, lon: number, zoom: number = 
     const coords = getCoordsFromLatLon(lat, lon, zoom)
     const url = `${MAPS_URL}/map/${layer}/${zoom}/${coords.x}/${coords.y}.png?appid=${API_KEY}`
     try {
+        // feature flag
+        if (FORCE_429_ERROR === 'true') {
+            const code = 429;
+            return {
+                success: false,
+                error: {
+                    code,
+                    message: getErrorMessage(code)
+                }
+            };
+        }
         const response = await fetch(url)
         // success
         if (response.ok) {
