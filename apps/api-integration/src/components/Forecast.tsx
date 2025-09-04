@@ -1,10 +1,12 @@
 import { WeatherData } from '../App';
+import { formatNumber } from './../lib/helpers'
+
 
 interface ForecastProps {
   weatherData: WeatherData;
 }
 
-const Forecast = ({ weatherData }: ForecastProps) => {
+export const Forecast = ({ weatherData }: ForecastProps) => {
   // Check if forecast data exists
   if (!weatherData.forecast || !weatherData.forecast.forecastday) {
     return (
@@ -32,7 +34,8 @@ const Forecast = ({ weatherData }: ForecastProps) => {
             <img 
               src={day.day.condition.icon} 
               alt={day.day.condition.text} 
-              className="forecast-icon" 
+              className="forecast-icon"
+              aria-hidden="true"
             />
             <div className="forecast-temps">
               <span className="max-temp">{Math.round(day.day.maxtemp_c)}°</span>
@@ -40,8 +43,8 @@ const Forecast = ({ weatherData }: ForecastProps) => {
             </div>
             <p className="forecast-condition">{day.day.condition.text}</p>
             <p className="rain-chance">
-              <span className="rain-icon">💧</span> 
-              {day.day.daily_chance_of_rain}%
+              <span className="rain-icon" aria-hidden="true">💧</span>
+              {formatNumber(day.day.daily_chance_of_rain)}%
             </p>
           </div>
         ))}
@@ -49,5 +52,3 @@ const Forecast = ({ weatherData }: ForecastProps) => {
     </div>
   );
 };
-
-export default Forecast; 

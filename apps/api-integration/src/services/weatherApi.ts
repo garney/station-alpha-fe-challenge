@@ -1,93 +1,334 @@
 import { WeatherData } from '../App';
+import { ErrorResponse, getLocation, celsiusToFahrenheit, getWindDirection, getErrorMessage, getCoordsFromLatLon, setRateLimitExpiry, getRateLimitExpiry } from '../lib/helpers'
+import { viteEnv } from '../lib/env'
 
-// TODO: Replace with your actual API key
-const API_KEY = 'YOUR_API_KEY';
+const API_KEY = viteEnv.VITE_OPENWEATHER_API_KEY ?? '';
+const BASE_URL = viteEnv.VITE_OPENWEATHER_BASE_URL ?? '';
+const IMAGE_URL = viteEnv.VITE_OPENWEATHER_IMAGE_URL ?? '';
+const MAPS_URL = viteEnv.VITE_OPENWEATHER_MAPS_URL ?? '';
+const FORCE_429_ERROR = viteEnv.VITE_FORCE_429_ERROR ?? false;
 
-// Base URL for Weather API (WeatherAPI.com used as an example)
-const BASE_URL = 'https://api.weatherapi.com/v1';
+export interface SuccessResponse<T> {
+    success: true;
+    data: T;
+}
+
+export type GeoLocation = {
+    id: string;
+    name: string;
+    lat: number;
+    lon: number;
+    country: string;
+    state?: string;
+};
+
+export type WeatherLayer = 'clouds_new' | 'precipitation_new' | 'pressure_new' | 'wind_new' | 'temp_new';
+
+interface OpenWeather {
+    lat: number;
+    lon: number;
+    timezone: string;
+    timezone_offset: number;
+    current: {
+        dt: number;
+        sunrise: number;
+        sunset: number;
+        temp: number;
+        feels_like: number;
+        pressure: number;
+        humidity: number;
+        dew_point: number;
+        uvi: number;
+        clouds: number;
+        visibility: number;
+        wind_speed: number;
+        wind_deg: number;
+        wind_gust: number;
+        weather: Array<{
+            id: number;
+            main: string;
+            description: string;
+            icon: string;
+        }>;
+    };
+    daily: Array<{
+        dt: number;
+        sunrise: number;
+        sunset: number;
+        moonrise: number;
+        moonset: number;
+        moon_phase: number;
+        temp: {
+            day: number;
+            min: number;
+            max: number;
+            night: number;
+            eve: number;
+            morn: number;
+        };
+        feels_like: {
+            day: number;
+            night: number;
+            eve: number;
+            morn: number;
+        };
+        pressure: number;
+        humidity: number;
+        dew_point: number;
+        wind_speed: number;
+        wind_deg: number;
+        weather: Array<{
+            id: number;
+            main: string;
+            description: string;
+            icon: string;
+        }>;
+        clouds: number;
+        pop: number;
+        rain?: number;
+        uvi: number;
+    }>;
+    alerts?: Array<{
+        sender_name: string;
+        event: string;
+        start: number;
+        end: number;
+        description: string;
+        tags: string[];
+        severity: string
+        urgency: string
+        areas: string
+    }>;
+};
+
+/**
+ * Custom API apiFetch for all apiFetch requests
+ * @param input - Request URL or Request object
+ * @param init - Optional RequestInit configuration (headers, method, body, etc.)
+ * @returns A Promise resolving to a Fetch API Response (use response.ok / response.status / response.json() downstream)
+ */
+const apiFetch = async (input: RequestInfo, init?: RequestInit): Promise<Response> => {
+    const cooldown = 10000;
+    const keyName = "apiRateLimit";
+    // check localStorage first
+    const retryAfter = getRateLimitExpiry(keyName);
+    if (Date.now() < retryAfter) {
+        return new Response(JSON.stringify({ cod: 429 }), { status: 429 });
+    }
+    // feature flag
+    if (FORCE_429_ERROR === "true") {
+        setRateLimitExpiry(keyName, cooldown);
+        return new Response(JSON.stringify({ cod: 429 }), { status: 429 });
+    }
+    const res = await fetch(input, init);
+    // trigger cooldown
+    if (res.status === 429) {
+        setRateLimitExpiry(keyName, cooldown);
+    }
+    return res;
+};
+
+/**
+ * Get meta data for a city
+ * @param string - City name with country (e.g. 'Sydney,AU')
+ * @param limit - Number of results returned
+ * @returns SuccessResponse promise (with city data) or ErrorResponse promise
+ */
+export const getCityMeta = async (q: string, limit: number = 5): Promise<SuccessResponse<GeoLocation[]> | ErrorResponse> => {
+    const url = `${BASE_URL}/geo/1.0/direct?q=${encodeURIComponent(q)}&limit=${limit}&appid=${API_KEY}`;
+    try {
+        const response: Response = await apiFetch(url)
+        // success
+        if (response.ok) {
+            const data: GeoLocation[] = await response.json();
+            const dataMap: GeoLocation[] = data.map((p) => ({
+                id: p.id,
+                name: p.name,
+                lat: p.lat,
+                lon: p.lon,
+                country: p.country,
+                state: p.state
+            }));
+            const success: SuccessResponse<GeoLocation[]> = {
+                success: true,
+                data: dataMap
+            };
+            return success
+        }
+        // fail
+        else {
+            const message = await response.json();
+            const code = Number(message?.cod)
+            const fail: ErrorResponse = {
+                success: false,
+                error: {
+                    code: code,
+                    message: getErrorMessage(code)
+                }
+            }
+            return fail
+        }
+    }
+    // standard fallback response
+    catch (error) {
+        return {
+            success: false,
+            error: {
+                code: 500,
+                message: (error as Error).message ?? 'Unknown error'
+            }
+        };
+    }
+}
+
+/**
+ * Get name from lat/lon coordinates
+ * @param lat - Latitude of location
+ * @param long - Longitude of location
+ * @returns City name string
+ */
+export const getCityNameFromCoords = async (lat: number, lon: number): Promise<SuccessResponse<GeoLocation[]> | ErrorResponse> => {
+    const url = `${BASE_URL}/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${API_KEY}`
+    try {
+        const response: Response = await apiFetch(url)
+        // success
+        if (response.ok) {
+            const data: GeoLocation[] = await response.json();
+            const success: SuccessResponse<GeoLocation[]> = {
+                success: true,
+                data: data
+            };
+            return success
+        }
+        // fail
+        else {
+            const message = await response.json();
+            const code = Number(message?.cod)
+            const fail: ErrorResponse = {
+                success: false,
+                error: {
+                    code: code,
+                    message: getErrorMessage(code)
+                }
+            }
+            return fail
+        }
+    }
+    // standard fallback response
+    catch (error) {
+        return {
+            success: false,
+            error: {
+                code: 500,
+                message: (error as Error).message ?? 'Unknown error'
+            }
+        };
+    }
+}
 
 /**
  * Get current weather data for a location
- * @param location - City name, zip code, or coordinates
- * @returns Promise with weather data
+ * @param lat - Latitude of location
+ * @param long - Longitude of location
+ * @returns SuccessResponse promise (with weather data) or ErrorResponse promise
  */
-export const getCurrentWeather = async (location: string): Promise<WeatherData> => {
-  try {
-    // TODO: Implement API call to get current weather
-    // Example: 
-    // const response = await fetch(`${BASE_URL}/current.json?key=${API_KEY}&q=${location}`);
-    // if (!response.ok) throw new Error('Weather data not found');
-    // const data = await response.json();
-    // return transformWeatherData(data);
-    
-    throw new Error('getCurrentWeather not implemented');
-  } catch (error) {
-    console.error('Error fetching current weather:', error);
-    throw error;
-  }
-};
-
-/**
- * Get forecast weather data for a location
- * @param location - City name, zip code, or coordinates
- * @param days - Number of days for forecast (1-10)
- * @returns Promise with weather forecast data
- */
-export const getWeatherForecast = async (location: string, days: number = 5): Promise<WeatherData> => {
-  try {
-    // TODO: Implement API call to get weather forecast
-    // Example:
-    // const response = await fetch(`${BASE_URL}/forecast.json?key=${API_KEY}&q=${location}&days=${days}`);
-    // if (!response.ok) throw new Error('Weather forecast not found');
-    // const data = await response.json();
-    // return transformWeatherData(data);
-    
-    throw new Error('getWeatherForecast not implemented');
-  } catch (error) {
-    console.error('Error fetching weather forecast:', error);
-    throw error;
-  }
-};
-
-/**
- * Get weather alerts for a location
- * @param location - City name, zip code, or coordinates
- * @returns Promise with weather alerts data
- */
-export const getWeatherAlerts = async (location: string): Promise<WeatherData> => {
-  try {
-    // TODO: Implement API call to get weather alerts
-    // Example:
-    // const response = await fetch(`${BASE_URL}/forecast.json?key=${API_KEY}&q=${location}&alerts=yes`);
-    // if (!response.ok) throw new Error('Weather alerts not found');
-    // const data = await response.json();
-    // return transformWeatherData(data);
-    
-    throw new Error('getWeatherAlerts not implemented');
-  } catch (error) {
-    console.error('Error fetching weather alerts:', error);
-    throw error;
-  }
+export const getWeather = async (lat: number, lon: number, cityName?: string): Promise<SuccessResponse<WeatherData> | ErrorResponse> => {
+    if (!cityName) {
+        const cityObject = await getCityNameFromCoords(lat, lon);
+        if (!cityObject.success) {
+            return cityObject as ErrorResponse;
+        }
+        cityName = cityObject.data[0].name;
+    }
+    const url = `${BASE_URL}/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&exclude=minutely,hourly`;
+    try {
+        const response = await apiFetch(url);
+        // success
+        if (response.ok) {
+            const data: OpenWeather = await response.json();
+            if (Array.isArray(data.daily)) {
+                data.daily = data.daily.slice(1, 6);
+            }
+            const success: SuccessResponse<WeatherData> = {
+                success: true,
+                data: transformWeatherData(data, cityName) as WeatherData
+            }
+            return success
+        }
+        // fail
+        else {
+            const message = await response.json();
+            const code = Number(message?.cod)
+            const fail: ErrorResponse = {
+                success: false,
+                error: {
+                    code: code,
+                    message: getErrorMessage(code)
+                }
+            }
+            return fail
+        }
+    }
+    // standard fallback response
+    catch (error) {
+        return {
+            success: false,
+            error: {
+                code: 500,
+                message: (error as Error).message ?? 'Unknown error'
+            }
+        };
+    }
 };
 
 /**
  * Search for locations (autocomplete)
  * @param query - Partial location name
- * @returns Promise with location suggestions
+ * @returns SuccessResponse promise (with location data) or ErrorResponse promise
  */
-export const searchLocations = async (query: string): Promise<any[]> => {
-  try {
-    // TODO: Implement API call to search locations
-    // Example:
-    // const response = await fetch(`${BASE_URL}/search.json?key=${API_KEY}&q=${query}`);
-    // if (!response.ok) throw new Error('Location search failed');
-    // return response.json();
-    
-    throw new Error('searchLocations not implemented');
-  } catch (error) {
-    console.error('Error searching locations:', error);
-    throw error;
-  }
+export const searchLocations = async (query: string): Promise<SuccessResponse<GeoLocation[]> | ErrorResponse> => {
+    try {
+        const response = await getCityMeta(query, 5);
+        // success
+        if (response.success) {
+            const results = response.data.map((location) => ({
+                id: crypto.randomUUID(),
+                name: `${location.name}${location.state ? `, ${location.state}` : ''}${location.country ? `, ${location.country}` : ''}`,
+                lat: location.lat,
+                lon: location.lon,
+                country: location.country,
+                state: location.state
+            }));
+            const success: SuccessResponse<GeoLocation[]> = {
+                success: true,
+                data: results
+            };
+            return success
+        }
+        // fail
+        else {
+            const message = await response.error;
+            const code = Number(message?.code)
+            const fail: ErrorResponse = {
+                success: false,
+                error: {
+                    code: code,
+                    message: getErrorMessage(code)
+                }
+            }
+            return fail
+        }
+    }
+    // standard fallback response
+    catch (error) {
+        return {
+            success: false,
+            error: {
+                code: 500,
+                message: (error as Error).message ?? 'Unknown error'
+            }
+        };
+    }
 };
 
 /**
@@ -95,59 +336,56 @@ export const searchLocations = async (query: string): Promise<any[]> => {
  * @param data - Raw data from API
  * @returns Transformed WeatherData object
  */
-const transformWeatherData = (data: any): WeatherData => {
-  // TODO: Implement data transformation from API response to WeatherData format
-  // This will depend on the specific API you choose
-  
-  // Example placeholder implementation:
-  return {
-    location: {
-      name: data.location?.name || 'Unknown',
-      country: data.location?.country || 'Unknown',
-      lat: data.location?.lat || 0,
-      lon: data.location?.lon || 0
-    },
-    current: {
-      temp_c: data.current?.temp_c || 0,
-      temp_f: data.current?.temp_f || 0,
-      condition: {
-        text: data.current?.condition?.text || 'Unknown',
-        icon: data.current?.condition?.icon || '',
-        code: data.current?.condition?.code || 0
-      },
-      wind_kph: data.current?.wind_kph || 0,
-      wind_dir: data.current?.wind_dir || 'N',
-      humidity: data.current?.humidity || 0,
-      feelslike_c: data.current?.feelslike_c || 0,
-      feelslike_f: data.current?.feelslike_f || 0,
-      uv: data.current?.uv || 0
-    },
-    forecast: data.forecast ? {
-      forecastday: data.forecast.forecastday.map((day: any) => ({
-        date: day.date,
-        day: {
-          maxtemp_c: day.day.maxtemp_c,
-          mintemp_c: day.day.mintemp_c,
-          condition: {
-            text: day.day.condition.text,
-            icon: day.day.condition.icon
-          },
-          daily_chance_of_rain: day.day.daily_chance_of_rain
-        }
-      }))
-    } : undefined,
-    alerts: data.alerts ? {
-      alert: data.alerts.alert.map((alert: any) => ({
-        headline: alert.headline,
-        severity: alert.severity,
-        urgency: alert.urgency,
-        areas: alert.areas,
-        desc: alert.desc,
-        effective: alert.effective,
-        expires: alert.expires
-      }))
-    } : undefined
-  };
+export const transformWeatherData = (data: OpenWeather, cityName: string): WeatherData => {
+    const object = {
+        location: {
+            name: cityName || 'Unknown',
+            country: getLocation(data.timezone).country || 'Unknown',
+            lat: data.lat || 0,
+            lon: data.lon || 0
+        },
+        current: {
+            temp_c: data.current?.temp || 0,
+            temp_f: celsiusToFahrenheit(data.current?.temp) || 0,
+            condition: {
+                text: data.current.weather[0]?.description || 'Unknown',
+                icon: `${IMAGE_URL}/img/wn/${data.current.weather[0]?.icon || ''}@2x.png`,
+                code: data.current.weather[0]?.id || 0
+            },
+            wind_kph: data.current?.wind_gust || 0,
+            wind_dir: getWindDirection(data.current?.wind_deg) || 'N',
+            humidity: data.current?.humidity || 0,
+            feelslike_c: data.current?.feels_like || 0,
+            feelslike_f: celsiusToFahrenheit(data.current?.feels_like) || 0,
+            uv: data.current?.uvi || 0
+        },
+        forecast: data.daily ? {
+            forecastday: data.daily.map((day) => ({
+                date: new Date(day.dt * 1000).toISOString().split('T')[0],
+                day: {
+                    maxtemp_c: day.temp.max,
+                    mintemp_c: day.temp.min,
+                    condition: {
+                        text: day.weather[0].description,
+                        icon: `${IMAGE_URL}/img/wn/${day.weather[0].icon || ''}@2x.png`
+                    },
+                    daily_chance_of_rain: day.pop * 100
+                }
+            }))
+        } : undefined,
+        alerts: data.alerts && data.alerts.length > 0 ? {
+            alert: data.alerts.map((alert) => ({
+                headline: alert.event || '',
+                severity: alert.severity || '',
+                urgency: alert.urgency || '',
+                areas: alert.areas || '',
+                desc: alert.description || '',
+                effective: '',
+                expires: ''
+            }))
+        } : undefined
+    };
+    return object
 };
 
 /**
@@ -155,18 +393,48 @@ const transformWeatherData = (data: any): WeatherData => {
  * @param lat - Latitude
  * @param lon - Longitude
  * @param zoom - Zoom level (1-18)
- * @param type - Map type (e.g., 'precipitation', 'temp', 'wind')
- * @returns Map URL string
+ * @param layer - Layer type (e.g. 'precipitation_new', 'clouds_new', etc.)
+ * @returns SuccessResponse promise (with map url) or ErrorResponse promise
+ * @docs https://openweathermap.org/api/weathermaps
  */
-export const getWeatherMapUrl = (lat: number, lon: number, zoom: number = 10, type: string = 'precipitation'): string => {
-  // TODO: Implement weather map URL generation
-  // This will depend on the specific mapping service you choose
-  
-  // Example placeholder implementation using OpenWeatherMap (you'll need a separate API key):
-  // return `https://tile.openweathermap.org/map/${type}/${zoom}/${lat}/${lon}.png?appid=${API_KEY}`;
-  
-  // For now, return a placeholder:
-  return `https://placekitten.com/500/300?lat=${lat}&lon=${lon}&zoom=${zoom}&type=${type}`;
+export const getWeatherMapUrl = async (lat: number, lon: number, zoom: number = 3, layer: WeatherLayer): Promise<SuccessResponse<string> | ErrorResponse> => {
+    const coords = getCoordsFromLatLon(lat, lon, zoom)
+    const url = `${MAPS_URL}/map/${layer}/${zoom}/${coords.x}/${coords.y}.png?appid=${API_KEY}`
+    try {
+        const response = await apiFetch(url)
+        // success
+        if (response.ok) {
+            const data = url
+            const success: SuccessResponse<string> = {
+                success: true,
+                data: data
+            };
+            return success
+        }
+        // fail
+        else {
+            const message = await response.json();
+            const code = Number(message?.cod)
+            const fail: ErrorResponse = {
+                success: false,
+                error: {
+                    code: code,
+                    message: getErrorMessage(code)
+                }
+            }
+            return fail
+        }
+    }
+    // standard fallback response
+    catch (error) {
+        return {
+            success: false,
+            error: {
+                code: 500,
+                message: (error as Error).message ?? 'Unknown error'
+            }
+        };
+    }
 };
 
 /**
@@ -175,13 +443,13 @@ export const getWeatherMapUrl = (lat: number, lon: number, zoom: number = 10, ty
  * @param data - Data to cache
  * @param expirationMinutes - Cache expiration in minutes
  */
-export const cacheWeatherData = (key: string, data: any, expirationMinutes: number = 30): void => {
-  const now = new Date();
-  const item = {
-    data,
-    expiry: now.getTime() + expirationMinutes * 60 * 1000,
-  };
-  localStorage.setItem(key, JSON.stringify(item));
+export const cacheWeatherData = <T>(key: string, data: T, expirationMinutes: number): void => {
+    const now = new Date();
+    const item = {
+        data,
+        expiry: now.getTime() + expirationMinutes * 60 * 1000,
+    };
+    return localStorage.setItem(key, JSON.stringify(item));
 };
 
 /**
@@ -189,17 +457,14 @@ export const cacheWeatherData = (key: string, data: any, expirationMinutes: numb
  * @param key - Cache key
  * @returns Cached data or null if expired/not found
  */
-export const getCachedWeatherData = (key: string): any | null => {
-  const itemStr = localStorage.getItem(key);
-  if (!itemStr) return null;
-  
-  const item = JSON.parse(itemStr);
-  const now = new Date();
-  
-  if (now.getTime() > item.expiry) {
-    localStorage.removeItem(key);
-    return null;
-  }
-  
-  return item.data;
+export const getCachedWeatherData = <T>(key: string): T | null => {
+    const itemStr = localStorage.getItem(key);
+    if (!itemStr) return null;
+    const item = JSON.parse(itemStr);
+    const now = new Date();
+    if (now.getTime() > item.expiry) {
+        localStorage.removeItem(key);
+        return null;
+    }
+    return item.data;
 }; 

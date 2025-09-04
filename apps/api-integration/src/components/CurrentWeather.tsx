@@ -1,16 +1,17 @@
 import { WeatherData } from '../App';
+import { cleanText } from './../lib/helpers'
 
 interface CurrentWeatherProps {
   weatherData: WeatherData;
 }
 
-const CurrentWeather = ({ weatherData }: CurrentWeatherProps) => {
+export const CurrentWeather = ({ weatherData }: CurrentWeatherProps) => {
   const { location, current } = weatherData;
 
   return (
     <div className="current-weather-container">
       <div className="location-info">
-        <h2>{location.name}</h2>
+        <h2>{cleanText(location.name)}</h2>
         <p className="country">{location.country}</p>
       </div>
 
@@ -18,7 +19,8 @@ const CurrentWeather = ({ weatherData }: CurrentWeatherProps) => {
         <img 
           src={current.condition.icon} 
           alt={current.condition.text} 
-          className="weather-icon" 
+          className="weather-icon"
+          aria-hidden="true"
         />
         <div className="temperature">
           <span className="temp-value">{Math.round(current.temp_c)}</span>
@@ -52,5 +54,3 @@ const CurrentWeather = ({ weatherData }: CurrentWeatherProps) => {
     </div>
   );
 };
-
-export default CurrentWeather; 
