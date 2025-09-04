@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { mockUsersWithCompany } from './fixtures/users'
+import { mockUsersWithCompany } from './fixtures/users';
 
-test('AC3: the table correctly displays user & website link data in each column', async ({ page }) => {
+test('AC3: the API mock returns a list of users', async ({ page }) => {
 
     // mock API for user data
     await page.route('**/users', async (route) => {
@@ -15,41 +15,74 @@ test('AC3: the table correctly displays user & website link data in each column'
     // launch app
     await page.goto('http://localhost:3677');
 
-    // define elements
+    // just check that the table renders
+    await expect(page.locator('[data-testid="user-table"]')).toBeVisible();
+});
+
+test('AC3: the table correctly displays user data in each column', async ({ page }) => {
+
+    // mock API for user data
+    await page.route('**/users', async (route) => {
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(mockUsersWithCompany),
+        });
+    });
+
+    // launch app
+    await page.goto('http://localhost:3677');
+
+    // define element
     const table = page.locator('[data-testid="user-table"]');
 
-    // check table exists
+    // testing checks
     await expect(table).toBeVisible();
 
-    // user 101: check data exists
+    // user 101
     await expect(page.locator('[data-testid="id-101"]')).toHaveText('101');
     await expect(page.locator('[data-testid="name-101"]')).toHaveText('Alice Johnson');
     await expect(page.locator('[data-testid="username-101"]')).toHaveText('alicej');
     await expect(page.locator('[data-testid="email-101"]')).toHaveText('alice@example.com');
     await expect(page.locator('[data-testid="city-101"]')).toHaveText('Los Angeles');
     await expect(page.locator('[data-testid="phone-101"]')).toHaveText('310-555-1234');
-    
-    // user 101: check website link exists
-    const website101 = page.locator('[data-testid="website-101"] a');
-    await expect(website101).toHaveText('alicejohnson.dev');
-    await expect(website101).toHaveAttribute('href', 'https://alicejohnson.dev');
-    await expect(website101).toHaveAttribute('target', '_blank');
-    await expect(website101).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(page.locator('[data-testid="company-101"] .company-name')).toHaveText('TechWave Inc');
 
-    // user 105: check data exists
+    // user 105
     await expect(page.locator('[data-testid="id-105"]')).toHaveText('105');
     await expect(page.locator('[data-testid="name-105"]')).toHaveText('Eva Martínez');
     await expect(page.locator('[data-testid="username-105"]')).toHaveText('eva_m');
     await expect(page.locator('[data-testid="email-105"]')).toHaveText('eva.martinez@example.es');
     await expect(page.locator('[data-testid="city-105"]')).toHaveText('Madrid');
     await expect(page.locator('[data-testid="phone-105"]')).toHaveText('+34 91 123 4567');
+    await expect(page.locator('[data-testid="company-105"] .company-name')).toHaveText('Creative Labs');
+});
 
-    // user 105: check website link exists
+test('AC3: links in the website column point to the correct URL', async ({ page }) => {
+
+    // mock API for user data
+    await page.route('**/users', async (route) => {
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(mockUsersWithCompany),
+        });
+    });
+
+    // launch app
+    await page.goto('http://localhost:3677');
+
+    // user 101 website link
+    const website101 = page.locator('[data-testid="website-101"] a');
+    await expect(website101).toHaveText('alicejohnson.dev');
+    await expect(website101).toHaveAttribute('href', 'https://alicejohnson.dev');
+    await expect(website101).toHaveAttribute('target', '_blank');
+    await expect(website101).toHaveAttribute('rel', 'noopener noreferrer');
+
+    // user 105 website link
     const website105 = page.locator('[data-testid="website-105"] a');
     await expect(website105).toHaveText('evamartinez.es');
     await expect(website105).toHaveAttribute('href', 'https://evamartinez.es');
     await expect(website105).toHaveAttribute('target', '_blank');
     await expect(website105).toHaveAttribute('rel', 'noopener noreferrer');
-    await expect(page.locator('[data-testid="company-105"] .company-name')).toHaveText('Creative Labs');
 });
