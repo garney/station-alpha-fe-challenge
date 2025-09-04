@@ -1,77 +1,75 @@
 import { test, expect } from '@playwright/test';
+import { mockUsersWithCompany } from './fixtures/users'
 
-/**
- * Acceptance Criteria 1: Table Headers Verification
- * 
- * - Verify the user table displays the correct headers: 
- *   ID, Name, Username, Email, City, Phone, Website, and Company
- */
-test('AC1: Verify table headers display correctly', async ({ page }) => {
-  // Navigate to the app
-  await page.goto('http://localhost:3677');
+test.describe('AC1', () => {
 
-  // Mock API to return users (but with a deliberate error in the request URL)
-  await page.route('https://jsonplaceholder.typicode.com/usrs', async (route) => {
-    // Notice the typo in 'usrs' above - this is a distractor that will cause the test to fail
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([
-        {
-          id: 1,
-          name: "John Doe",
-          username: "johndoe",
-          email: "john@example.com",
-          address: {
-            street: "Main St",
-            suite: "Apt 123",
-            city: "New York",
-            zipcode: "10001",
-            geo: {
-              lat: "40.7128",
-              lng: "-74.0060"
-            }
-          },
-          phone: "555-123-4567",
-          website: "johndoe.com",
-          company: {
-            name: "ABC Corp",
-            catchPhrase: "Making things happen",
-            bs: "innovative solutions"
-          }
+    test('verify table headers display correctly', async ({ page }) => {
+
+        // mock API for user data
+        await page.route('**/users', async (route) => {
+            await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify(mockUsersWithCompany),
+            });
+        });
+
+        // launch app
+        await page.goto('http://localhost:3677');
+
+        // begin testing
+        await page.waitForSelector('[data-testid="loading-spinner"]', { state: 'hidden' });
+        const expectedHeaders = ['ID', 'Name', 'Username', 'Email', 'City', 'Phone', 'Website', 'Company'];
+
+        // testing checks
+        for (const header of expectedHeaders) {
+            await expect(
+                page.locator(`[data-testid="header-${header.toLowerCase()}"]`)
+            ).toHaveText(header);
         }
-      ])
     });
-  });
 
-  // Wait for the loading state to disappear
-  await page.waitForSelector('[data-testid="loading-spinner"]', { state: 'hidden' });
+    test('edge case where table does not render extra headers', async ({ page }) => {
 
-  // Attempt to verify table headers
-  // This list is incomplete - student will need to add the remaining headers
-  const expectedHeaders = ['ID', 'Name', 'User-name', 'Email'];
-  
-  for (const header of expectedHeaders) {
-    await expect(
-      page.locator(`[data-testid="header-${header.toLowerCase()}"]`)
-    ).toHaveText(header);
-  }
-  
-  // TODO: Complete the test by adding assertions for the remaining headers
-  // (City, Phone, Website, and Company)
+        // mock API for user data
+        await page.route('**/users', async (route) => {
+            await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify(mockUsersWithCompany),
+            });
+        });
+
+        // launch app
+        await page.goto('http://localhost:3677');
+        await page.waitForSelector('[data-testid="loading-spinner"]', { state: 'hidden' });
+
+        // define elements
+        const headers = page.locator('thead th');
+        const headerTexts = await headers.allTextContents();
+        const expectedHeaders = ['ID', 'Name', 'Username', 'Email', 'City', 'Phone', 'Website', 'Company'];
+
+        // testing check
+        expect(headerTexts).toEqual(expectedHeaders);
+    });
+
+    test('edge case where no table headers display when no users are returned', async ({ page }) => {
+
+        // mock API to return an empty list
+        await page.route('**/users', async (route) => {
+            await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify([]),
+            });
+        });
+
+        // launch app
+        await page.goto('http://localhost:3677');
+        await page.waitForSelector('[data-testid="loading-spinner"]', { state: 'hidden' });
+
+        // testing checks
+        await expect(page.locator('[data-testid="no-users"]')).toHaveText('No users found.');
+        await expect(page.locator('thead')).toHaveCount(0);
+    });
 });
-
-/* 
- * TASK FOR CANDIDATE:
- * 
- * This test has two issues:
- * 1. It's not mocking the correct API endpoint. There's a typo in the URL.
- * 2. It's not checking all the required table headers.
- *
- * The real API endpoint is: https://jsonplaceholder.typicode.com/users
- * 
- * You should:
- * 1. Fix the API endpoint in the route mock
- * 2. Complete the assertions for all required table headers
- * 3. Make sure the test passes by running: npx playwright test
- */ 
