@@ -8,6 +8,8 @@ const IMAGE_URL = viteEnv.VITE_OPENWEATHER_IMAGE_URL ?? '';
 const MAPS_URL = viteEnv.VITE_OPENWEATHER_MAPS_URL ?? '';
 const FORCE_429_ERROR = viteEnv.VITE_FORCE_429_ERROR ?? '';
 
+let retryAfter = 0;
+
 export interface SuccessResponse<T> {
     success: true;
     data: T;
@@ -102,6 +104,33 @@ interface OpenWeather {
 };
 
 /**
+ * Custom API apiFetch for all apiFetch requests
+ * @param input - Request URL or Request object
+ * @param init - Optional RequestInit configuration (headers, method, body, etc.)
+ * @returns A Promise resolving to a Fetch API Response (use response.ok / response.status / response.json() downstream)
+ */
+const apiFetch = async (input: RequestInfo, init?: RequestInit): Promise<Response> => {
+    const cooldown = 30000
+    // cooldown active
+    if (Date.now() < retryAfter) {
+        const err = new Response(JSON.stringify({ cod: 429 }), { status: 429 });
+        return err;
+    }
+    // feature flag
+    if (FORCE_429_ERROR === 'true') {
+        retryAfter = Date.now() + cooldown;
+        const err = new Response(JSON.stringify({ cod: 429 }), { status: 429 });
+        return err;
+    }
+    const res = await fetch(input, init);
+    // trigger cooldown
+    if (res.status === 429) {
+        retryAfter = Date.now() + cooldown;
+    }
+    return res;
+}
+
+/**
  * Get meta data for a city
  * @param string - City name with country (e.g. 'Sydney,AU')
  * @param limit - Number of results returned
@@ -121,7 +150,7 @@ export const getCityMeta = async (q: string, limit: number = 5): Promise<Success
                 }
             };
         }
-        const response: Response = await fetch(url)
+        const response: Response = await apiFetch(url)
         // success
         if (response.ok) {
             const data: GeoLocation[] = await response.json();
@@ -185,7 +214,7 @@ export const getCityNameFromCoords = async (lat: number, lon: number): Promise<S
                 }
             };
         }
-        const response: Response = await fetch(url)
+        const response: Response = await apiFetch(url)
         // success
         if (response.ok) {
             const data: GeoLocation[] = await response.json();
@@ -208,7 +237,7 @@ export const getCityNameFromCoords = async (lat: number, lon: number): Promise<S
             }
             return fail
         }
-    } 
+    }
     // standard fallback response
     catch (error) {
         return {
@@ -248,7 +277,7 @@ export const getWeather = async (lat: number, lon: number, cityName?: string): P
                 }
             };
         }
-        const response = await fetch(url);
+        const response = await apiFetch(url);
         // success
         if (response.ok) {
             const data: OpenWeather = await response.json();
@@ -274,7 +303,7 @@ export const getWeather = async (lat: number, lon: number, cityName?: string): P
             }
             return fail
         }
-    } 
+    }
     // standard fallback response
     catch (error) {
         return {
@@ -429,7 +458,7 @@ export const getWeatherMapUrl = async (lat: number, lon: number, zoom: number = 
                 }
             };
         }
-        const response = await fetch(url)
+        const response = await apiFetch(url)
         // success
         if (response.ok) {
             const data = url
