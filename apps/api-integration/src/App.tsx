@@ -243,7 +243,7 @@ function App() {
                     </div>
 
                     <div className="weather-display">
-                        {isLoading && <div className="loading">Loading weather data...</div>}
+                        {isLoading && <Toast message={'Loading weather data...'} visible={isLoading} onClose={() => setHasError(false)} />}
 
                         {!isLoading && !errorMessage && !weatherData && (
                             <div className="no-data">Search for a location to see weather information</div>
