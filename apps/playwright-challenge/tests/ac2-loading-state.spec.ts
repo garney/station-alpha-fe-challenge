@@ -13,12 +13,18 @@ test('AC2: a loading state is shown while fetching data', async ({ page }) => {
         });
     });
 
+    // launch app
     await page.goto('http://localhost:3677');
+
+    // define element
     const spinner = page.locator('[data-testid="loading-spinner"]');
+
+    // testing checks
     await expect(spinner).toBeVisible();
     await expect(spinner).toHaveText('Loading users...');
     await expect(spinner).toBeHidden();
 });
+
 test('AC2: the loading state is replaced with the user table once data is loaded', async ({ page }) => {
 
     // mock API for user data
@@ -30,9 +36,15 @@ test('AC2: the loading state is replaced with the user table once data is loaded
             body: JSON.stringify(mockUsers),
         });
     });
+
+    // launch app
     await page.goto('http://localhost:3677');
+
+    // define elements
     const spinner = page.locator('[data-testid="loading-spinner"]');
     const table = page.locator('[data-testid="user-table"]');
+
+    // testing checks
     await expect(spinner).toBeVisible();
     await expect(spinner).toBeHidden();
     await expect(table).toBeVisible();

@@ -10,8 +10,14 @@ test('AC4: that "No users found" shows when API returns empty response', async (
             body: JSON.stringify([]),
         });
     });
+
+    // launch app
     await page.goto('http://localhost:3677');
+
+    // define element
     const noUsers = page.locator('[data-testid="no-users"]');
+
+    // testing checks
     await expect(noUsers).toBeVisible();
     await expect(noUsers).toHaveText('No users found.');
     await expect(page.locator('[data-testid="user-table"] table')).toHaveCount(0);

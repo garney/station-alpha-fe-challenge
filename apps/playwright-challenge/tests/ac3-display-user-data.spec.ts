@@ -11,19 +11,25 @@ test('AC3: the table correctly displays user & website link data in each column'
             body: JSON.stringify(mockUsers),
         });
     });
+
+    // launch app
     await page.goto('http://localhost:3677');
+
+    // define elements
     const table = page.locator('[data-testid="user-table"]');
+
+    // check table exists
     await expect(table).toBeVisible();
 
-    // user 101
+    // user 101: check data exists
     await expect(page.locator('[data-testid="id-101"]')).toHaveText('101');
     await expect(page.locator('[data-testid="name-101"]')).toHaveText('Alice Johnson');
     await expect(page.locator('[data-testid="username-101"]')).toHaveText('alicej');
     await expect(page.locator('[data-testid="email-101"]')).toHaveText('alice@example.com');
     await expect(page.locator('[data-testid="city-101"]')).toHaveText('Los Angeles');
     await expect(page.locator('[data-testid="phone-101"]')).toHaveText('310-555-1234');
-
-    // test for website link
+    
+    // user 101: check website link exists
     const website101 = page.locator('[data-testid="website-101"] a');
     await expect(website101).toHaveText('alicejohnson.dev');
     await expect(website101).toHaveAttribute('href', 'https://alicejohnson.dev');
@@ -31,7 +37,7 @@ test('AC3: the table correctly displays user & website link data in each column'
     await expect(website101).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(page.locator('[data-testid="company-101"] .company-name')).toHaveText('TechWave Inc');
 
-    // user 105
+    // user 105: check data exists
     await expect(page.locator('[data-testid="id-105"]')).toHaveText('105');
     await expect(page.locator('[data-testid="name-105"]')).toHaveText('Eva Martínez');
     await expect(page.locator('[data-testid="username-105"]')).toHaveText('eva_m');
@@ -39,7 +45,7 @@ test('AC3: the table correctly displays user & website link data in each column'
     await expect(page.locator('[data-testid="city-105"]')).toHaveText('Madrid');
     await expect(page.locator('[data-testid="phone-105"]')).toHaveText('+34 91 123 4567');
 
-    // test for website link
+    // user 105: check website link exists
     const website105 = page.locator('[data-testid="website-105"] a');
     await expect(website105).toHaveText('evamartinez.es');
     await expect(website105).toHaveAttribute('href', 'https://evamartinez.es');

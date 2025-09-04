@@ -29,9 +29,16 @@ test('AC5: company names & icons do not exist', async ({ page }) => {
             body: JSON.stringify(mockUsers),
         });
     });
+
+    // launch app
     await page.goto('http://localhost:3677');
+
+    // define element
     const table = page.locator('[data-testid="user-table"]');
+
+    // testing checks
     await expect(table).toBeVisible();
+    
     // user 202: no company exists
     await expect(page.locator('[data-testid="company-202"] .company-name')).toHaveCount(0);
     await expect(page.locator('[data-testid="company-202"] [data-testid="no-company-icon"]')).toBeVisible();
