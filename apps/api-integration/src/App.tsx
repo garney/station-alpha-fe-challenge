@@ -72,7 +72,7 @@ function App() {
 
     const defaultErrorMessage: string = "Sorry, we can't find weather for that location, please try another location."
 
-    const setCurrentWeatherData = async (location: string | { lat: number; lon: number, name: string }) => {
+    const setCurrentWeatherData = async (location: string | { lat: number; lon: number; name: string }) => {
         try {
             setIsLoading(true);
             setErrorMessage(null);
@@ -80,21 +80,30 @@ function App() {
             // check cache first
             if (typeof location === 'string') {
                 // get data
-                const cachedData = getCachedWeatherData(metaKey(location)) as SuccessResponse<GeoLocation[]> | ErrorResponse | null;
-                const meta = cachedData || await getCityMeta(location);
+                const cachedData = getCachedWeatherData(metaKey(location)) as
+                    | SuccessResponse<GeoLocation[]>
+                    | ErrorResponse
+                    | null;
+                const meta = cachedData || (await getCityMeta(location));
                 // data found or not
-                if (!meta?.success || !meta.data?.[0]) {
-                    setHasError(true)
-                    setErrorMessage(defaultErrorMessage)
-                    throw new Error('No results');
+                if (!meta.success) {
+                    setHasError(true);
+                    setErrorMessage(meta.error?.message ?? defaultErrorMessage);
+                    return; // stop if error
+                }
+                if (!meta.data?.[0]) {
+                    setHasError(true);
+                    setErrorMessage(defaultErrorMessage);
+                    return; // stop if no results
                 }
                 // cache result
                 cacheWeatherData(metaKey(location), meta, WEATHER_TTL_MIN);
                 // extract data
                 ({ lat, lon, name } = meta.data[0]);
                 label = location;
+            }
             // no cache exists
-            } else {
+            else {
                 ({ lat, lon, name } = location);
                 label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
             }
@@ -105,22 +114,27 @@ function App() {
                 setIsLoading(false);
             }
             const fresh = await getWeather(lat, lon, name);
-            if (!fresh.success) throw new Error();
+            // data found or not
+            if (!fresh.success) {
+                setHasError(true);
+                setErrorMessage(fresh.error?.message ?? defaultErrorMessage);
+                return;
+            }
             setWeatherData(fresh.data);
-            Object.keys(localStorage).forEach(k => {
-                if (k.startsWith("weather:") || k.startsWith("meta:")) {
+            // clear old cache keys
+            Object.keys(localStorage).forEach((k) => {
+                if (k.startsWith('weather:') || k.startsWith('meta:')) {
                     localStorage.removeItem(k);
                 }
             });
+            // cache result
             cacheWeatherData(key, fresh.data, WEATHER_TTL_MIN);
             localStorage.setItem('lastWeatherKey', key);
-            setSearchHistory(prev => [
+            // update history
+            setSearchHistory((prev) => [
                 { query: label, timestamp: Date.now() },
-                ...prev.filter(i => i.query !== label).slice(0, 9),
+                ...prev.filter((i) => i.query !== label).slice(0, 9),
             ]);
-        } catch {
-            setHasError(true)
-            setErrorMessage(defaultErrorMessage);
         } finally {
             setIsLoading(false);
         }
