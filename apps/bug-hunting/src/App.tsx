@@ -5,26 +5,25 @@ import TodoForm from './components/TodoForm'
 import TodoFilter from './components/TodoFilter'
 
 const App = () => {
-  const [todos, setTodos] = useState(null)
+  const [todos, setTodos] = useState([])
   const [filter, setFilter] = useState()
   
   const addTodo = (text) => {
-    todos.push({ text, completed: false })
-    setTodos(todos)
+    const newTodo = { id: Date.now(), text, completed: false }
+    setTodos([...todos, newTodo])
   }
   
   const toggleTodo = (id) => {
     const updatedTodos = todos.map(todo => {
-      if (todo.id == id) {
-        todo.completed = !todo.completed
-        return todo
+      if (todo.id === id) {
+        return { ...todo, completed: !todo.completed }
       }
       return todo
     })
     setTodos(updatedTodos)
   }
   
-  const deleteTodo = () => {
+  const deleteTodo = (id) => {
     const remainingTodos = todos.filter(todo => {
       return todo.id !== id
     })
@@ -49,7 +48,7 @@ const App = () => {
     <div className="app">
       <h1>Todo App</h1>
       
-      <TodoForm />
+      <TodoForm onAdd={addTodo} />
       
       <TodoList 
         todos={filteredTodos()} 
@@ -57,7 +56,7 @@ const App = () => {
         onDelete={deleteTodo} 
       />
       
-      <TodoFilter filter={filter} onClearCompleted={clearCompleted} />
+      <TodoFilter filter={filter} onFilter={setFilter} onClearCompleted={clearCompleted} />
     </div>
   )
 }

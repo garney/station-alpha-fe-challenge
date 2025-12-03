@@ -7,19 +7,19 @@ const TodoFilter = ({ filter, onFilter, onClearCompleted }) => {
     <div className="todo-filter">
       <div className="filter-buttons">
         <button 
-          className={filter === "all" && "active"} 
+          className={filter === "all" ? "active" : ""} 
           onClick={() => handleFilterChange("all")}
         >
           All
         </button>
         <button 
-          className={`${filter === active ? "active" : ""}`} 
+          className={`${filter === "active" ? "active" : ""}`} 
           onClick={() => handleFilterChange("active")}
         >
           Active
         </button>
         <button 
-          className={filter == "completed" ? "active" : ""} 
+          className={filter === "completed" ? "active" : ""} 
           onClick={() => handleFilterChange("completed")}
         >
           Completed
@@ -28,7 +28,7 @@ const TodoFilter = ({ filter, onFilter, onClearCompleted }) => {
       
       <button 
         className="clear-completed"
-        onClick={onClearCompleted()}
+        onClick={onClearCompleted}
       >
         Clear completed
       </button>
