@@ -1,5 +1,12 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback, memo } from 'react'
 import './App.css'
+import SearchBar from './components/SearchBar'
+import CurrentWeather from './components/CurrentWeather'
+import Forecast from './components/Forecast'
+import WeatherMap from './components/WeatherMap'
+import WeatherAlerts from './components/WeatherAlerts'
+import WeatherAlertModal from './components/WeatherAlertModal'
+import { getCurrentWeather, getWeatherForecast, WeatherAPIError } from './services/weatherApi'
 
 // Types for weather data
 export interface WeatherData {
@@ -64,10 +71,102 @@ function App() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   // Error state
   const [error, setError] = useState<string | null>(null);
-  // Search query state
-  const [searchQuery, setSearchQuery] = useState<string>('');
   // Search history
   const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
+  // Alert modal state
+  const [showAlertModal, setShowAlertModal] = useState<boolean>(false);
+
+  // Load search history from localStorage on mount
+  useEffect(() => {
+    const savedHistory = localStorage.getItem('weatherSearchHistory');
+    if (savedHistory) {
+      try {
+        const parsed = JSON.parse(savedHistory);
+        setSearchHistory(parsed);
+      } catch (e) {
+        console.error('Error loading search history:', e);
+      }
+    }
+  }, []);
+
+  // Save search history to localStorage whenever it changes
+  useEffect(() => {
+    if (searchHistory.length > 0) {
+      localStorage.setItem('weatherSearchHistory', JSON.stringify(searchHistory));
+    }
+  }, [searchHistory]);
+
+  // Check for severe weather alerts and show modal
+  const checkSevereAlerts = useCallback((alerts: WeatherData['alerts']) => {
+    if (!alerts || !alerts.alert || alerts.alert.length === 0) {
+      return;
+    }
+
+    // Check if there are severe/extreme/moderate alerts
+    // Including 'moderate' for better demonstration and user awareness
+    const hasSevereAlerts = alerts.alert.some(alert => {
+      const severity = alert.severity?.toLowerCase();
+      return severity === 'severe' || severity === 'extreme' || severity === 'moderate';
+    });
+
+    if (hasSevereAlerts) {
+      setShowAlertModal(true);
+    }
+  }, []);
+
+  // Handle search for weather data - memoized with useCallback
+  const handleSearch = useCallback(async (location: string) => {
+    if (!location.trim()) {
+      setError('Please enter a location');
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      // Fetch both current weather and 5-day forecast
+      const forecastData = await getWeatherForecast(location, 5);
+      setWeatherData(forecastData);
+      
+      // Show modal for severe weather alerts
+      if (forecastData.alerts) {
+        checkSevereAlerts(forecastData.alerts);
+      }
+    } catch (err) {
+      // Handle specific error types
+      if (err instanceof WeatherAPIError) {
+        setError(err.message);
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Failed to fetch weather data. Please try again.');
+      }
+      setWeatherData(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [checkSevereAlerts]);
+
+  // Add search to history - memoized with useCallback
+  const addToSearchHistory = useCallback((query: string) => {
+    setSearchHistory((prev) => {
+      const trimmedQuery = query.trim();
+      const newItem: SearchHistoryItem = {
+        query: trimmedQuery,
+        timestamp: Date.now()
+      };
+      // Remove duplicates and keep only last 10 searches
+      const filtered = prev.filter(item => item.query.toLowerCase() !== trimmedQuery.toLowerCase());
+      return [newItem, ...filtered].slice(0, 10);
+    });
+  }, []);
+
+  // Handle location selection from map - memoized with useCallback
+  const handleLocationSelect = useCallback(async (lat: number, lon: number) => {
+    const location = `${lat},${lon}`;
+    await handleSearch(location);
+  }, [handleSearch]);
   
   return (
     <div className="weather-app">
@@ -79,107 +178,63 @@ function App() {
       </header>
 
       <main className="app-content">
-        <section className="instructions">
-          <h2>API Integration Challenge</h2>
-          <p>
-            Welcome to the Weather Dashboard API Integration Challenge! Your task is to implement
-            a weather application that integrates with a public weather API.
-          </p>
-          <div className="task-list">
-            <h3>Your Tasks:</h3>
-            <ol>
-              <li>
-                <strong>Current Weather Display</strong>
-                <p>Implement a search function and display current weather conditions for the searched location.</p>
-              </li>
-              <li>
-                <strong>Search Functionality</strong>
-                <p>Add autocomplete/suggestions for city search and remember recent searches.</p>
-              </li>
-              <li>
-                <strong>Extended Forecast</strong>
-                <p>Show a 5-day forecast with temperature and conditions.</p>
-              </li>
-              <li>
-                <strong>Weather Map</strong>
-                <p>Implement a visual map showing weather patterns and allow users to select locations from the map.</p>
-              </li>
-              <li>
-                <strong>Weather Alerts</strong>
-                <p>Display any weather alerts or warnings for the selected location.</p>
-              </li>
-            </ol>
-          </div>
-          <div className="api-info">
-            <h3>Recommended APIs:</h3>
-            <ul>
-              <li><a href="https://www.weatherapi.com/" target="_blank" rel="noopener noreferrer">WeatherAPI.com</a></li>
-              <li><a href="https://openweathermap.org/api" target="_blank" rel="noopener noreferrer">OpenWeatherMap</a></li>
-              <li><a href="https://www.visualcrossing.com/weather-api" target="_blank" rel="noopener noreferrer">Visual Crossing Weather</a></li>
-            </ul>
-          </div>
-        </section>
+        {/* Search Component */}
+        <SearchBar 
+          onSearch={handleSearch}
+          searchHistory={searchHistory}
+          addToSearchHistory={addToSearchHistory}
+        />
 
-        <section className="implementation-area">
-          <h2>Your Implementation</h2>
+        {/* Weather Display */}
+        <div className="weather-display">
+          {isLoading && <div className="loading">Loading weather data...</div>}
           
-          {/* Search Component Placeholder */}
-          <div className="search-container">
-            <input 
-              type="text" 
-              placeholder="Search for a city..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <button>Search</button>
-          </div>
-
-          {/* Weather Display Placeholders */}
-          <div className="weather-display">
-            {isLoading && <div className="loading">Loading weather data...</div>}
-            
-            {error && <div className="error-message">{error}</div>}
-            
-            {!isLoading && !error && !weatherData && (
-              <div className="no-data">
-                Search for a location to see weather information
-              </div>
-            )}
-            
-            {weatherData && (
-              <div className="weather-content">
-                {/* Current Weather Placeholder */}
-                <div className="current-weather">
-                  <h3>Current Weather Placeholder</h3>
-                  <p>Implement the current weather display here</p>
-                </div>
-                
-                {/* Forecast Placeholder */}
-                <div className="forecast">
-                  <h3>Forecast Placeholder</h3>
-                  <p>Implement the 5-day forecast here</p>
-                </div>
-                
-                {/* Weather Map Placeholder */}
-                <div className="weather-map">
-                  <h3>Weather Map Placeholder</h3>
-                  <p>Implement the weather map here</p>
-                </div>
-                
-                {/* Alerts Placeholder */}
-                <div className="weather-alerts">
-                  <h3>Weather Alerts Placeholder</h3>
-                  <p>Implement weather alerts here</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
+          {error && (
+            <div className="error-message">
+              <p>Error: {error}</p>
+              <p>Please try searching for a different location.</p>
+            </div>
+          )}
+          
+          {!isLoading && !error && !weatherData && (
+            <div className="no-data">
+              <p>Search for a location to see weather information</p>
+              <p className="hint">Try searching for a city name, zip code, or coordinates</p>
+            </div>
+          )}
+          
+          {weatherData && !isLoading && (
+            <div className="weather-content">
+              {/* Current Weather */}
+              <CurrentWeather weatherData={weatherData} />
+              
+              {/* Weather Alerts */}
+              <WeatherAlerts weatherData={weatherData} />
+              
+              {/* Extended Forecast */}
+              <Forecast weatherData={weatherData} />
+              
+              {/* Weather Map */}
+              <WeatherMap 
+                weatherData={weatherData} 
+                onLocationSelect={handleLocationSelect}
+              />
+            </div>
+          )}
+        </div>
       </main>
+
+      {/* Weather Alert Modal */}
+      {showAlertModal && weatherData?.alerts && (
+        <WeatherAlertModal 
+          alerts={weatherData.alerts}
+          onClose={() => setShowAlertModal(false)}
+        />
+      )}
 
       <footer className="app-footer">
         <p>
-          API Integration Challenge | Created for Station Alpha Frontend Developer Interviews
+          Weather Dashboard | Powered by WeatherAPI.com
         </p>
       </footer>
     </div>
